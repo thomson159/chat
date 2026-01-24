@@ -41,9 +41,8 @@ function HeaderActions({
       </button>
       <button
         onClick={toggleRemove}
-        className={`p-2 rounded-full transition ${
-          isRemoving ? 'bg-red-600 text-white' : 'bg-neutral-800 hover:bg-neutral-700'
-        }`}
+        className={`p-2 rounded-full transition ${isRemoving ? 'bg-red-600 text-white' : 'bg-neutral-800 hover:bg-neutral-700'
+          }`}
       >
         <Minus size={18} />
       </button>
@@ -54,7 +53,6 @@ function HeaderActions({
 export default function ChatContactsView() {
   const auth = getAuth();
 
-  /** 🔐 AUTH */
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -67,7 +65,6 @@ export default function ChatContactsView() {
     return () => unsub();
   }, [auth]);
 
-  /** 👥 FRIENDS / CHAT STATE */
   const [friends, setFriends] = useState<Friend[]>([
     { id: 1, nick: 'shadowfox', online: true },
     { id: 2, nick: 'nightowl', online: false },
@@ -92,7 +89,6 @@ export default function ChatContactsView() {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [selfDestructTime, setSelfDestructTime] = useState<number | undefined>();
 
-  /** ➕ ADD / REMOVE FRIEND */
   const addFriend = () => {
     if (!newNick.trim()) return;
     const id = Date.now();
@@ -114,7 +110,6 @@ export default function ChatContactsView() {
     setIsRemoving(false);
   };
 
-  /** 💬 CHAT */
   const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
 
   const sendMessage = () => {
@@ -155,7 +150,6 @@ export default function ChatContactsView() {
     scrollToBottom();
   }, [activeFriend, messages, typing]);
 
-  /** 🌀 RENDER */
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
       <div className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl overflow-hidden">
