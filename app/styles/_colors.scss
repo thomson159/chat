@@ -16,11 +16,8 @@
 }
 
 body {
-  color: var(--text);
-  background-color: var(--bg);
-
   ::selection {
-    background-color: var(--main);
-    color: var(--white);
+    background-color: black;
+    color: white;
   }
 }
