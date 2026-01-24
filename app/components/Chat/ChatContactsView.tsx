@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Minus, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
-
 import UserProfile from './UserProfile';
 import ChatWindow from './ChatWindow';
 import { AddFriendModal, RemoveFriendModal } from './Modal';
 import { FriendList } from './FriendList';
+import { HeaderActions } from './HeaderActions';
 
 export interface Friend {
   id: number;
@@ -20,34 +20,6 @@ export interface Message {
   text: string;
   selfDestructTime?: number;
   createdAt?: number;
-}
-
-function HeaderActions({
-  onAdd,
-  isRemoving,
-  toggleRemove,
-}: {
-  onAdd: () => void;
-  isRemoving: boolean;
-  toggleRemove: () => void;
-}) {
-  return (
-    <div className="flex gap-2">
-      <button
-        onClick={onAdd}
-        className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition"
-      >
-        <Plus size={18} />
-      </button>
-      <button
-        onClick={toggleRemove}
-        className={`p-2 rounded-full transition ${isRemoving ? 'bg-red-600 text-white' : 'bg-neutral-800 hover:bg-neutral-700'
-          }`}
-      >
-        <Minus size={18} />
-      </button>
-    </div>
-  );
 }
 
 export default function ChatContactsView() {
@@ -162,7 +134,6 @@ export default function ChatContactsView() {
               exit={{ opacity: 0 }}
             >
               <UserProfile />
-
               {!authLoading && currentUser && (
                 <>
                   <div className="p-5 border-b border-neutral-800 flex justify-between">
@@ -173,7 +144,6 @@ export default function ChatContactsView() {
                       toggleRemove={() => setIsRemoving((p) => !p)}
                     />
                   </div>
-
                   <div className="p-4 border-b border-neutral-800">
                     <div className="flex items-center gap-2 bg-neutral-800 rounded-xl px-3 py-2">
                       <Search size={16} className="text-neutral-400" />
@@ -185,7 +155,6 @@ export default function ChatContactsView() {
                       />
                     </div>
                   </div>
-
                   <FriendList
                     friends={friends.filter((f) =>
                       f.nick.toLowerCase().includes(query.toLowerCase()),
@@ -199,7 +168,6 @@ export default function ChatContactsView() {
               )}
             </motion.div>
           )}
-
           {activeFriend && (
             <ChatWindow
               friend={activeFriend}
@@ -215,7 +183,6 @@ export default function ChatContactsView() {
           )}
         </AnimatePresence>
       </div>
-
       <AddFriendModal
         isOpen={isAdding}
         onClose={() => setIsAdding(false)}
@@ -223,7 +190,6 @@ export default function ChatContactsView() {
         newNick={newNick}
         setNewNick={setNewNick}
       />
-
       <RemoveFriendModal
         friend={friendToRemove}
         onClose={() => setFriendToRemove(null)}

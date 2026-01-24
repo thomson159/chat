@@ -38,7 +38,6 @@ export default function GuestActions() {
           .set({
             email: user.email ?? null,
             displayName: user.displayName ?? 'User',
-            photoURL: user.photoURL ?? null,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           });
       }
@@ -58,22 +57,19 @@ export default function GuestActions() {
         />
         <button
           onClick={() => setActiveTab('login')}
-          className={`cursor-pointer elative z-10 flex-1 py-2 text-sm font-medium transition ${
-            activeTab === 'login' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
-          }`}
+          className={`cursor-pointer elative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'login' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+            }`}
         >
           Login
         </button>
         <button
           onClick={() => setActiveTab('register')}
-          className={`cursor-pointer relative z-10 flex-1 py-2 text-sm font-medium transition ${
-            activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
-          }`}
+          className={`cursor-pointer relative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+            }`}
         >
           Register
         </button>
       </div>
-
       <AnimatePresence mode="wait">
         {activeTab === 'login' && (
           <motion.div
@@ -89,7 +85,6 @@ export default function GuestActions() {
             <AuthButton label="Sign in with Google" onClick={signInWithGoogle} variant="dark" />
           </motion.div>
         )}
-
         {activeTab === 'register' && (
           <motion.div
             key="register"
