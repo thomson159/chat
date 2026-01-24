@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+
+import { LogoutConfirmModal } from './Modal';
+
+import GuestActions from './GuestActions';
+import ViewMode from './ViewMode';
+import EditMode from './EditMode';
+import ResetMode from './ResetMode';
+
+export default function UserProfile() {
+  const auth = getAuth();
+
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [editNick, setEditNick] = useState('');
+  const [mode, setMode] = useState<'view' | 'edit' | 'reset'>('view');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setEditNick(user?.displayName ?? '');
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [auth]);
+
+  const saveProfile = () => setMode('view');
+
+  const resetPassword = () => {
+    if (password.length < 6 || confirmPassword.length < 6) {
+      setPasswordError('Hasło musi mieć minimum 6 znaków');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setPasswordError('Hasła nie są takie same');
+      return;
+    }
+
+    setPasswordError('');
+    setPassword('');
+    setConfirmPassword('');
+    setMode('view');
+  };
+
+  const logout = () => {
+    firebase.auth().signOut();
+    setMode('view');
+  };
+
+  const renderContent = () => {
+    if (loading) {
+      return <div className="text-neutral-400">Ładowanie...</div>;
+    }
+
+    if (!currentUser) {
+      return <GuestActions />;
+    }
+
+    const { displayName, email, uid, emailVerified, isAnonymous } = currentUser;
+
+    switch (mode) {
+      case 'view':
+        return (
+          <ViewMode
+            nick={editNick}
+            id={uid}
+            isAnonymous={isAnonymous}
+            onEdit={() => setMode('edit')}
+            onReset={() => setMode('reset')}
+            onLogout={() => setShowLogoutConfirm(true)}
+          />
+        );
+
+      case 'edit':
+        return (
+          <EditMode
+            nick={editNick}
+            email={email}
+            emailVerified={emailVerified}
+            onNickChange={setEditNick}
+            onCancel={() => setMode('view')}
+            onSave={saveProfile}
+          />
+        );
+
+      case 'reset':
+        return (
+          <ResetMode
+            password={password}
+            confirmPassword={confirmPassword}
+            error={passwordError}
+            onPasswordChange={setPassword}
+            onConfirmPasswordChange={setConfirmPassword}
+            onCancel={() => setMode('view')}
+            onSave={resetPassword}
+          />
+        );
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl p-6 flex flex-col items-center gap-4"
+    >
+      {renderContent()}
+
+      <LogoutConfirmModal
+        isOpen={showLogoutConfirm}
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={() => {
+          setShowLogoutConfirm(false);
+          logout();
+        }}
+      />
+    </motion.div>
+  );
+}

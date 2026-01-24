@@ -1,7 +1,6 @@
 import { DashboardCharts } from '~/components/Dashboard/DashboardCharts';
-import type { Route } from './+types/home';
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ }) {
   return [{ title: 'Dashboard' }, { name: 'description', content: 'Dashboard' }];
 }
 
