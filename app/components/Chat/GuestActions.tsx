@@ -9,40 +9,48 @@ type Tab = 'login' | 'register';
 
 export default function GuestActions() {
   const [activeTab, setActiveTab] = useState<Tab>('login');
+  const [isLoading, setIsLoading] = useState(false);
 
   const auth = firebase.auth();
   const db = firebase.firestore();
 
   const signInAnonymous = async () => {
+    if (isLoading) return;
+
     try {
+      setIsLoading(true);
       await firebase.auth().signInAnonymously();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const signInWithGoogle = async () => {
+    if (isLoading) return;
+
     try {
+      setIsLoading(true);
+
       const provider = new firebase.auth.GoogleAuthProvider();
       const result = await auth.signInWithPopup(provider);
-
       const user = result.user;
       const additionalInfo = result.additionalUserInfo;
 
       if (!user || !additionalInfo) return;
 
       if (additionalInfo.isNewUser) {
-        await db
-          .collection('users')
-          .doc(user.uid)
-          .set({
-            email: user.email ?? null,
-            displayName: user.displayName ?? 'User',
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          });
+        await db.collection('users').doc(user.uid).set({
+          email: user.email ?? null,
+          displayName: user.displayName ?? 'User',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
       }
     } catch (err) {
       console.error('Google sign-in error:', err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -63,8 +71,7 @@ export default function GuestActions() {
           Login
         </button>
         <button
-          onClick={() => setActiveTab('register')}
-          className={`cursor-pointer relative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+          className={`cursor-not-allowed relative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
             }`}
         >
           Register
@@ -80,9 +87,18 @@ export default function GuestActions() {
             transition={{ duration: 0.2 }}
             className="flex flex-col gap-3"
           >
-            <AuthButton label="Sign in Anonymously" onClick={signInAnonymous} variant="light" />
-
-            <AuthButton label="Sign in with Google" onClick={signInWithGoogle} variant="dark" />
+            <AuthButton
+              label="Sign in Anonymously"
+              onClick={signInAnonymous}
+              variant="light"
+              loading={isLoading}
+            />
+            <AuthButton
+              label="Sign in with Google"
+              onClick={signInWithGoogle}
+              variant="dark"
+              loading={isLoading}
+            />
           </motion.div>
         )}
         {activeTab === 'register' && (

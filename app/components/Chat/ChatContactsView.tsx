@@ -7,6 +7,7 @@ import ChatWindow from './ChatWindow';
 import { AddFriendModal, RemoveFriendModal } from './Modal';
 import { FriendList } from './FriendList';
 import { HeaderActions } from './HeaderActions';
+import { MAX_LENGTH } from './ResetMode';
 
 export interface Friend {
   id: number;
@@ -148,6 +149,7 @@ export default function ChatContactsView() {
                     <div className="flex items-center gap-2 bg-neutral-800 rounded-xl px-3 py-2">
                       <Search size={16} className="text-neutral-400" />
                       <input
+                        maxLength={MAX_LENGTH}
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Szukaj znajomego"

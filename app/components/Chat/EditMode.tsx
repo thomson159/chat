@@ -1,7 +1,10 @@
+import { FormButton, FormInput } from "./ResetMode";
+
 type Props = {
   nick: string;
   email?: string | null;
   emailVerified?: boolean;
+  phone?: string | null;
   onNickChange: (v: string) => void;
   onCancel: () => void;
   onSave: () => void;
@@ -11,28 +14,24 @@ export default function EditMode({
   nick,
   email,
   emailVerified,
+  phone,
   onNickChange,
   onCancel,
   onSave,
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
-      <input
+      <div>
+        Edytuj profil
+      </div>
+      <FormInput
         value={nick}
         onChange={(e) => onNickChange(e.target.value)}
-        className="w-full bg-neutral-800 rounded-xl px-4 py-2 text-sm outline-none text-neutral-100 placeholder:text-neutral-500"
         placeholder="Nick"
       />
-
       <div className="flex flex-col gap-1">
-        <input
-          value={email || ''}
-          disabled
-          placeholder="Email"
-          className="w-full bg-neutral-700 rounded-xl px-4 py-2 text-sm text-neutral-400 cursor-not-allowed"
-        />
-
-        <div className="flex items-center justify-between text-xs">
+        <FormInput value={email || ""} disabled placeholder="Email" />
+        <div className="flex items-center justify-between text-xs mt-2" style={{ minHeight: 24 }}>
           {emailVerified ? (
             <span className="text-green-400">Email zweryfikowany</span>
           ) : (
@@ -44,21 +43,13 @@ export default function EditMode({
             </>
           )}
         </div>
+        {/* <FormInput className="mt-2" value={phone || ""} disabled placeholder="Phone" /> */}
       </div>
-
       <div className="flex justify-end gap-3">
-        <button
-          onClick={onCancel}
-          className="cursor-pointer px-3 py-1 rounded-xl bg-neutral-800 text-neutral-100 text-sm hover:bg-neutral-700 transition"
-        >
-          Anuluj
-        </button>
-        <button
-          onClick={onSave}
-          className="cursor-pointer px-3 py-1 rounded-xl bg-neutral-100 text-neutral-900 text-sm hover:bg-white transition"
-        >
+        <FormButton onClick={onCancel}>Anuluj</FormButton>
+        <FormButton variant="primary" onClick={onSave}>
           Zapisz
-        </button>
+        </FormButton>
       </div>
     </div>
   );

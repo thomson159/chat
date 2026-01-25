@@ -93,7 +93,9 @@ export default function ChatWindow({
         </div>
         <div className="flex flex-col">
           <span className="text-sm font-medium">{friend.nick}</span>
-          <span className="text-xs text-neutral-400">{typing ? 'pisze…' : 'online'}</span>
+          <span className="text-xs text-neutral-400">{
+            // typing ? 'pisze…' : 
+            'online'}</span>
         </div>
         <button
           type="button"

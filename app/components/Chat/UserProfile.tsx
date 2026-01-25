@@ -3,9 +3,7 @@ import { motion } from 'framer-motion';
 import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
-
 import { LogoutConfirmModal } from './Modal';
-
 import GuestActions from './GuestActions';
 import ViewMode from './ViewMode';
 import EditMode from './EditMode';
@@ -13,10 +11,8 @@ import ResetMode from './ResetMode';
 
 export default function UserProfile() {
   const auth = getAuth();
-
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [editNick, setEditNick] = useState('');
   const [mode, setMode] = useState<'view' | 'edit' | 'reset'>('view');
   const [password, setPassword] = useState('');
@@ -66,19 +62,12 @@ export default function UserProfile() {
       return <GuestActions />;
     }
 
-    const { displayName, email, uid, emailVerified, isAnonymous } = currentUser;
+    const { email, emailVerified, phoneNumber } = currentUser;
 
     switch (mode) {
       case 'view':
         return (
-          <ViewMode
-            nick={editNick}
-            id={uid}
-            isAnonymous={isAnonymous}
-            onEdit={() => setMode('edit')}
-            onReset={() => setMode('reset')}
-            onLogout={() => setShowLogoutConfirm(true)}
-          />
+          <></>
         );
 
       case 'edit':
@@ -87,6 +76,7 @@ export default function UserProfile() {
             nick={editNick}
             email={email}
             emailVerified={emailVerified}
+            phone={phoneNumber}
             onNickChange={setEditNick}
             onCancel={() => setMode('view')}
             onSave={saveProfile}
@@ -114,8 +104,15 @@ export default function UserProfile() {
       animate={{ opacity: 1 }}
       className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl p-6 flex flex-col items-center gap-4"
     >
+      <ViewMode
+        nick={editNick}
+        id={currentUser?.uid}
+        isAnonymous={currentUser?.isAnonymous}
+        onEdit={() => setMode('edit')}
+        onReset={() => setMode('reset')}
+        onLogout={() => setShowLogoutConfirm(true)}
+      />
       {renderContent()}
-
       <LogoutConfirmModal
         isOpen={showLogoutConfirm}
         onCancel={() => setShowLogoutConfirm(false)}
