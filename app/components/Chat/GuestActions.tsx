@@ -41,7 +41,15 @@ export default function GuestActions() {
       setIsLoading(true);
 
       const provider = new firebase.auth.GoogleAuthProvider();
-      await auth.signInWithPopup(provider);
+      const result = await auth.signInWithPopup(provider);
+
+      if (result?.additionalUserInfo?.isNewUser) {
+        const userRef = db.collection('publicUsers').doc(result?.user?.uid);
+        userRef.set({
+          displayName: result?.user?.displayName,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
     } catch {
       addNotification({
         message: 'An error occurred during anonymous sign-in.',

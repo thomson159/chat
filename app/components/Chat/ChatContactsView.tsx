@@ -4,14 +4,15 @@ import { Search } from 'lucide-react';
 import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
 import UserProfile from './UserProfile';
 import ChatWindow from './ChatWindow';
-import { AddFriendModal, RemoveFriendModal } from './Modal';
+import { RemoveFriendModal } from './Modal';
 import { FriendList } from './FriendList';
 import { HeaderActions } from './HeaderActions';
 import { MAX_LENGTH } from './ResetMode';
 import Notifications from './Notifications';
+import { AddFriendModal } from './ModalFriends';
 
 export interface Friend {
-  id: number;
+  id: string | number;
   nick: string;
   online?: boolean;
 }
@@ -63,11 +64,17 @@ export default function ChatContactsView() {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [selfDestructTime, setSelfDestructTime] = useState<number | undefined>();
 
-  const addFriend = () => {
-    if (!newNick.trim()) return;
-    const id = Date.now();
-    setFriends((p) => [...p, { id, nick: newNick.trim(), online: true }]);
-    setConversations((p) => ({ ...p, [id]: [] }));
+  const addFriend = (uid: string, name: string) => {
+    if (!name.trim()) return;
+
+    setFriends((p) => {
+      if (p.some((f) => f.id === uid)) return p;
+
+      setConversations((c) => ({ ...c, [uid]: [] }));
+
+      return [...p, { id: uid, nick: name.trim(), online: true }];
+    });
+
     setNewNick('');
     setIsAdding(false);
   };
@@ -75,16 +82,16 @@ export default function ChatContactsView() {
   const removeFriend = () => {
     if (!friendToRemove) return;
     setFriends((p) => p.filter((f) => f.id !== friendToRemove.id));
-    setConversations((p) => {
-      const copy = { ...p };
-      delete copy[friendToRemove.id];
-      return copy;
-    });
+    // setConversations((p) => {
+    //   const copy = { ...p };
+    //   delete copy[friendToRemove.id];
+    //   return copy;
+    // });
     setFriendToRemove(null);
     setIsRemoving(false);
   };
 
-  const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
+  // const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
 
   const sendMessage = () => {
     if (!messageInput.trim() || !activeFriend) return;
@@ -98,7 +105,7 @@ export default function ChatContactsView() {
 
     setConversations((p) => ({
       ...p,
-      [activeFriend.id]: [...(p[activeFriend.id] || []), msg],
+      // [activeFriend.id]: [...(p[activeFriend.id] || []), msg],
     }));
 
     setMessageInput('');
@@ -107,10 +114,10 @@ export default function ChatContactsView() {
     setTimeout(() => {
       setConversations((p) => ({
         ...p,
-        [activeFriend.id]: [
-          ...(p[activeFriend.id] || []),
-          { id: Date.now() + 1, fromMe: false, text: '…' },
-        ],
+        // [activeFriend.id]: [
+        //   ...(p[activeFriend.id] || []),
+        //   { id: Date.now() + 1, fromMe: false, text: '…' },
+        // ],
       }));
       setTyping(false);
     }, 1200);
@@ -120,9 +127,9 @@ export default function ChatContactsView() {
     messagesEndRef.current?.scrollIntoView({ behavior });
   };
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [activeFriend, messages, typing]);
+  // useEffect(() => {
+  //   scrollToBottom();
+  // }, [activeFriend, messages, typing]);
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
@@ -178,7 +185,8 @@ export default function ChatContactsView() {
           {activeFriend && (
             <ChatWindow
               friend={activeFriend}
-              messages={messages}
+              // messages={messages}
+              messages={[]}
               typing={typing}
               messageInput={messageInput}
               setMessageInput={setMessageInput}
@@ -193,7 +201,7 @@ export default function ChatContactsView() {
       <AddFriendModal
         isOpen={isAdding}
         onClose={() => setIsAdding(false)}
-        onAdd={addFriend}
+        onAdd={(uid, name) => addFriend(uid, name)}
         newNick={newNick}
         setNewNick={setNewNick}
       />
