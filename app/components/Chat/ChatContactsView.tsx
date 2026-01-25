@@ -8,6 +8,7 @@ import { AddFriendModal, RemoveFriendModal } from './Modal';
 import { FriendList } from './FriendList';
 import { HeaderActions } from './HeaderActions';
 import { MAX_LENGTH } from './ResetMode';
+import Notifications from './Notifications';
 
 export interface Friend {
   id: number;
@@ -125,6 +126,10 @@ export default function ChatContactsView() {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
+      <div className='absolute top-4 p-4 text-xs text-neutral-500'>
+        Aplikacja zachowuje sesje uzytkownika, pamietaj aby sie wylogowac.
+      </div>
+      <Notifications />
       <div className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl overflow-hidden">
         <AnimatePresence mode="wait">
           {!activeFriend && (

@@ -46,13 +46,16 @@ export default function ViewMode({
   return (
     <div className="w-full flex items-start gap-4 relative">
       <div className="w-16 h-16 rounded-full bg-neutral-700 flex items-center justify-center hover:bg-neutral-600 transition">
-        <User size={24} />
+        <User style={{ minWidth: 64 }} size={24} />
       </div>
       <div className="flex flex-col justify-center">
         <h2 className="text-lg font-semibold text-neutral-100">
-          {!isAnonymous ? nick : nick || 'ANONYMOUS'}
+          {!isAnonymous ? nick : nick || ''}
         </h2>
-        <span className="text-xs text-neutral-500">ID: {id}</span>
+        <span className="text-xs text-neutral-500">{id}</span>
+        {isAnonymous && (
+          <span className="text-xs text-red-500">Nie ma przypisanego email oraz hasla, po wylogowaniu nie zalogujesz sie ponownie.</span>
+        )}
       </div>
       <div className="ml-auto relative" ref={menuRef}>
         <button
@@ -76,7 +79,7 @@ export default function ViewMode({
             >
               <MenuItem
                 icon={<Edit2 size={14} />}
-                label="Edit profile"
+                label="Profile"
                 onClick={() => {
                   setOpen(false);
                   onEdit();
@@ -84,7 +87,7 @@ export default function ViewMode({
               />
               <MenuItem
                 icon={<Key size={14} />}
-                label="Change password"
+                label="Password"
                 onClick={() => {
                   setOpen(false);
                   onReset();

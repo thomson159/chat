@@ -22,9 +22,10 @@ export default function EditMode({
   return (
     <div className="flex flex-col gap-3 w-full">
       <div>
-        Edytuj profil
+        Profil
       </div>
       <FormInput
+        disabled
         value={nick}
         onChange={(e) => onNickChange(e.target.value)}
         placeholder="Nick"
@@ -37,9 +38,9 @@ export default function EditMode({
           ) : (
             <>
               <span className="text-yellow-400">Email niezweryfikowany</span>
-              <button className="cursor-pointer text-neutral-100 underline hover:text-white transition">
+              {/* <button className="cursor-pointer text-neutral-100 underline hover:text-white transition">
                 Zweryfikuj email
-              </button>
+              </button> */}
             </>
           )}
         </div>
@@ -47,9 +48,9 @@ export default function EditMode({
       </div>
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        <FormButton variant="primary" onClick={onSave}>
+        {/* <FormButton variant="primary" onClick={onSave}>
           Zapisz
-        </FormButton>
+        </FormButton> */}
       </div>
     </div>
   );

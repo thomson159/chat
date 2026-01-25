@@ -8,6 +8,7 @@ import GuestActions from './GuestActions';
 import ViewMode from './ViewMode';
 import EditMode from './EditMode';
 import ResetMode from './ResetMode';
+import { useNotificationStore } from './useNotificationStore';
 
 export default function UserProfile() {
   const auth = getAuth();
@@ -32,6 +33,8 @@ export default function UserProfile() {
 
   const saveProfile = () => setMode('view');
 
+  const { addNotification } = useNotificationStore();
+
   const resetPassword = () => {
     if (password.length < 6 || confirmPassword.length < 6) {
       setPasswordError('Hasło musi mieć minimum 6 znaków');
@@ -42,15 +45,35 @@ export default function UserProfile() {
       return;
     }
 
+    addNotification({
+      message: `Hasło zostało zmienione pomyślnie.`,
+      type: 'success',
+      duration: 3000,
+    });
+
     setPasswordError('');
     setPassword('');
     setConfirmPassword('');
     setMode('view');
   };
 
-  const logout = () => {
-    firebase.auth().signOut();
-    setMode('view');
+  const logout = async () => {
+    try {
+      await firebase.auth().signOut();
+    } catch (err) {
+      addNotification({
+        message: err instanceof Error ? err.message : 'Error during logout.',
+        type: 'error',
+        duration: 3000,
+      });
+    } finally {
+      addNotification({
+        message: 'Logout successful.',
+        type: 'success',
+        duration: 3000,
+      });
+      setMode('view');
+    }
   };
 
   const renderContent = () => {
@@ -86,6 +109,7 @@ export default function UserProfile() {
       case 'reset':
         return (
           <ResetMode
+            email={email}
             password={password}
             confirmPassword={confirmPassword}
             error={passwordError}

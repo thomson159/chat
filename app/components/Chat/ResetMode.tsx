@@ -50,9 +50,11 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 export function FormButton({
   variant = "secondary",
   className,
+  disabled,
   ...props
-}: ButtonProps) {
-  const base = "cursor-pointer px-3 py-1 rounded-xl text-sm transition";
+}: ButtonProps & { disabled?: boolean }) {
+  const base = "px-3 py-1 rounded-xl text-sm transition";
+  const cursorClass = disabled ? "cursor-not-allowed" : "cursor-pointer";
 
   const variants = {
     secondary: "bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
@@ -62,7 +64,8 @@ export function FormButton({
   return (
     <button
       {...props}
-      className={`${base} ${variants[variant]} ${className || ""}`}
+      disabled={disabled}
+      className={`${base} ${cursorClass} ${variants[variant]} ${className || ""}`}
     />
   );
 }
@@ -71,6 +74,7 @@ type Props = {
   password: string;
   confirmPassword: string;
   error: string;
+  email?: string | null;
   onPasswordChange: (v: string) => void;
   onConfirmPasswordChange: (v: string) => void;
   onCancel: () => void;
@@ -81,6 +85,7 @@ export default function ResetMode({
   password,
   confirmPassword,
   error,
+  email,
   onPasswordChange,
   onConfirmPasswordChange,
   onCancel,
@@ -88,14 +93,17 @@ export default function ResetMode({
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
+      {!email && <div className="text-xs text-red-500">Do konta musi byc przypisany adres email aby ustawic haslo.</div>}
       <div>Zmiana hasla</div>
       <FormInput
+        disabled={email ? false : true}
         type="password"
         value={password}
         onChange={(e) => onPasswordChange(e.target.value)}
         placeholder="Nowe hasło"
       />
       <FormInput
+        disabled={email ? false : true}
         type="password"
         value={confirmPassword}
         onChange={(e) => onConfirmPasswordChange(e.target.value)}
@@ -106,7 +114,7 @@ export default function ResetMode({
       </div>
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        <FormButton variant="primary" onClick={onSave}>
+        <FormButton disabled={email ? false : true} variant="primary" onClick={onSave}>
           Zapisz
         </FormButton>
       </div>
