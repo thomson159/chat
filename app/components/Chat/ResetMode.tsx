@@ -81,6 +81,7 @@ type Props = {
   onCurrentPasswordChange: (v: string) => void;
   onCancel: () => void;
   onSave: () => void;
+  isLoading: boolean;
 };
 
 export default function ResetMode({
@@ -94,6 +95,7 @@ export default function ResetMode({
   onConfirmPasswordChange,
   onCancel,
   onSave,
+  isLoading
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
@@ -122,7 +124,7 @@ export default function ResetMode({
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
         <FormButton variant="primary" onClick={onSave}>
-          Zapisz
+          {isLoading ? 'Zapisywanie...' : 'Zapisz'}
         </FormButton>
       </div>
     </div>

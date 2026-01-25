@@ -44,17 +44,14 @@ export default function UserProfile() {
   const [passwordError, setPasswordError] = useState('');
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
-  // 🗑 delete flow
   const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
 
   const { addNotification } = useNotificationStore();
 
-  // ---------------------------------------
-  // 🔥 Load user + Firestore profile
-  // ---------------------------------------
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
@@ -81,9 +78,6 @@ export default function UserProfile() {
     return () => unsubscribe();
   }, [auth, db]);
 
-  // ---------------------------------------
-  // 💾 Save profile
-  // ---------------------------------------
   const saveProfile = async () => {
     if (!currentUser) return;
 
@@ -118,11 +112,14 @@ export default function UserProfile() {
     }
   };
 
-  // ---------------------------------------
-  // 🔐 Password reset
-  // ---------------------------------------
   const resetPassword = async () => {
-    if (!currentUser?.email) return;
+
+    if (isResetting) return;
+
+    if (!currentUser?.email) {
+      setPasswordError('No email associated with this account.');
+      return;
+    }
 
     if (password.length < 6 || confirmPassword.length < 6) {
       setPasswordError('Hasło musi mieć minimum 6 znaków');
@@ -140,10 +137,10 @@ export default function UserProfile() {
     }
 
     try {
-      const credential = EmailAuthProvider.credential(
-        currentUser.email,
-        currentPassword
-      );
+
+      setIsResetting(true);
+
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
 
       await reauthenticateWithCredential(currentUser, credential);
       await updatePassword(currentUser, password);
@@ -160,13 +157,26 @@ export default function UserProfile() {
       setPasswordError('');
       setMode('view');
     } catch (err) {
-      setPasswordError('Nieprawidłowe obecne hasło');
+      addNotification({
+        message: `Błąd podczas zmiany hasła`,
+        type: 'error',
+        duration: 3000,
+      });
+      setPasswordError(
+        err instanceof Error
+          ? err.message.includes('wrong-password')
+            ? 'Obecne hasło jest nieprawidłowe'
+            : err.message.includes('too-many-requests')
+              ? 'Zbyt wiele prób. Spróbuj ponownie później'
+              : err.message
+          : 'Błąd podczas zmiany hasła'
+      );
+    }
+    finally {
+      setIsResetting(false);
     }
   };
 
-  // ---------------------------------------
-  // 🗑 DELETE ACCOUNT (final step)
-  // ---------------------------------------
   const confirmDeleteAccount = async () => {
     if (!currentUser?.email) return;
 
@@ -195,55 +205,57 @@ export default function UserProfile() {
     }
   };
 
-  // ---------------------------------------
-  // 🚪 Logout
-  // ---------------------------------------
   const logout = async () => {
     await firebase.auth().signOut();
     setMode('view');
   };
 
-  // ---------------------------------------
-  // 🧩 Render
-  // ---------------------------------------
   const renderContent = () => {
     if (loading) return <div className="text-neutral-400">Ładowanie...</div>;
     if (!currentUser) return <GuestActions />;
 
     const { email, emailVerified, phoneNumber } = currentUser;
 
-    if (mode === 'edit') {
-      return (
-        <EditMode
-          nick={editNick}
-          email={email}
-          emailVerified={emailVerified}
-          phone={phoneNumber}
-          onNickChange={setEditNick}
-          onCancel={() => setMode('view')}
-          onSave={saveProfile}
-        />
-      );
-    }
+    switch (mode) {
+      case 'view':
+        return <></>;
 
-    if (mode === 'reset') {
-      return (
-        <ResetMode
-          email={email}
-          password={password}
-          confirmPassword={confirmPassword}
-          currentPassword={currentPassword}
-          error={passwordError}
-          onPasswordChange={setPassword}
-          onConfirmPasswordChange={setConfirmPassword}
-          onCurrentPasswordChange={setCurrentPassword}
-          onCancel={() => setMode('view')}
-          onSave={resetPassword}
-        />
-      );
-    }
+      case 'edit':
+        return (
+          <EditMode
+            nick={editNick}
+            email={email}
+            emailVerified={emailVerified}
+            phone={phoneNumber}
+            onNickChange={setEditNick}
+            onCancel={() => setMode('view')}
+            onSave={saveProfile}
+          />
+        );
 
-    return null;
+      case 'reset':
+        return (
+          <ResetMode
+            email={email}
+            password={password}
+            confirmPassword={confirmPassword}
+            currentPassword={currentPassword}
+            error={passwordError}
+            onPasswordChange={setPassword}
+            onConfirmPasswordChange={setConfirmPassword}
+            onCurrentPasswordChange={setCurrentPassword}
+            onCancel={() => {
+              setMode('view');
+              setPasswordError('');
+              setPassword('');
+              setConfirmPassword('');
+              setCurrentPassword('');
+            }}
+            onSave={resetPassword}
+            isLoading={isResetting}
+          />
+        );
+    }
   };
 
   return (
@@ -261,8 +273,6 @@ export default function UserProfile() {
           onReset={() => setMode('reset')}
           onLogout={() => setShowLogoutConfirm(true)}
         />
-
-        {/* Delete button */}
         {currentUser && (
           <button
             onClick={() => setDeleteStep(1)}
@@ -274,8 +284,6 @@ export default function UserProfile() {
 
         {renderContent()}
       </motion.div>
-
-      {/* LOGOUT MODAL */}
       <LogoutConfirmModal
         isOpen={showLogoutConfirm}
         onCancel={() => setShowLogoutConfirm(false)}
@@ -284,8 +292,6 @@ export default function UserProfile() {
           logout();
         }}
       />
-
-      {/* DELETE STEP 1 */}
       {deleteStep === 1 && (
         <ConfirmModal
           title="Czy na pewno chcesz usunąć konto?"
@@ -296,8 +302,6 @@ export default function UserProfile() {
           onConfirm={() => setDeleteStep(2)}
         />
       )}
-
-      {/* DELETE STEP 2 */}
       {deleteStep === 2 && (
         <PasswordConfirmModal
           password={deletePassword}
@@ -314,10 +318,6 @@ export default function UserProfile() {
     </>
   );
 }
-
-/* ---------------------------------------------------------------- */
-/* ---------------------- MODAL COMPONENTS -------------------------*/
-/* ---------------------------------------------------------------- */
 
 type ConfirmProps = {
   title: string;
@@ -349,9 +349,8 @@ function ConfirmModal({
           <button onClick={onCancel}>Anuluj</button>
           <button
             onClick={onConfirm}
-            className={`px-3 py-1 rounded text-white ${
-              danger ? 'bg-red-600' : 'bg-neutral-700'
-            }`}
+            className={`px-3 py-1 rounded text-white ${danger ? 'bg-red-600' : 'bg-neutral-700'
+              }`}
           >
             {confirmLabel}
           </button>
