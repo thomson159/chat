@@ -3,20 +3,17 @@ import { motion } from 'framer-motion';
 import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
-
 import { LogoutConfirmModal } from './Modal';
-
 import GuestActions from './GuestActions';
 import ViewMode from './ViewMode';
 import EditMode from './EditMode';
 import ResetMode from './ResetMode';
+import { useNotificationStore } from './useNotificationStore';
 
 export default function UserProfile() {
   const auth = getAuth();
-
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [editNick, setEditNick] = useState('');
   const [mode, setMode] = useState<'view' | 'edit' | 'reset'>('view');
   const [password, setPassword] = useState('');
@@ -36,6 +33,8 @@ export default function UserProfile() {
 
   const saveProfile = () => setMode('view');
 
+  const { addNotification } = useNotificationStore();
+
   const resetPassword = () => {
     if (password.length < 6 || confirmPassword.length < 6) {
       setPasswordError('Hasło musi mieć minimum 6 znaków');
@@ -46,15 +45,35 @@ export default function UserProfile() {
       return;
     }
 
+    addNotification({
+      message: `Hasło zostało zmienione pomyślnie.`,
+      type: 'success',
+      duration: 3000,
+    });
+
     setPasswordError('');
     setPassword('');
     setConfirmPassword('');
     setMode('view');
   };
 
-  const logout = () => {
-    firebase.auth().signOut();
-    setMode('view');
+  const logout = async () => {
+    try {
+      await firebase.auth().signOut();
+    } catch (err) {
+      addNotification({
+        message: err instanceof Error ? err.message : 'Error during logout.',
+        type: 'error',
+        duration: 3000,
+      });
+    } finally {
+      addNotification({
+        message: 'Logout successful.',
+        type: 'success',
+        duration: 3000,
+      });
+      setMode('view');
+    }
   };
 
   const renderContent = () => {
@@ -66,19 +85,12 @@ export default function UserProfile() {
       return <GuestActions />;
     }
 
-    const { displayName, email, uid, emailVerified, isAnonymous } = currentUser;
+    const { email, emailVerified, phoneNumber } = currentUser;
 
     switch (mode) {
       case 'view':
         return (
-          <ViewMode
-            nick={editNick}
-            id={uid}
-            isAnonymous={isAnonymous}
-            onEdit={() => setMode('edit')}
-            onReset={() => setMode('reset')}
-            onLogout={() => setShowLogoutConfirm(true)}
-          />
+          <></>
         );
 
       case 'edit':
@@ -87,6 +99,7 @@ export default function UserProfile() {
             nick={editNick}
             email={email}
             emailVerified={emailVerified}
+            phone={phoneNumber}
             onNickChange={setEditNick}
             onCancel={() => setMode('view')}
             onSave={saveProfile}
@@ -96,6 +109,7 @@ export default function UserProfile() {
       case 'reset':
         return (
           <ResetMode
+            email={email}
             password={password}
             confirmPassword={confirmPassword}
             error={passwordError}
@@ -114,8 +128,15 @@ export default function UserProfile() {
       animate={{ opacity: 1 }}
       className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl p-6 flex flex-col items-center gap-4"
     >
+      <ViewMode
+        nick={editNick}
+        id={currentUser?.uid}
+        isAnonymous={currentUser?.isAnonymous}
+        onEdit={() => setMode('edit')}
+        onReset={() => setMode('reset')}
+        onLogout={() => setShowLogoutConfirm(true)}
+      />
       {renderContent()}
-
       <LogoutConfirmModal
         isOpen={showLogoutConfirm}
         onCancel={() => setShowLogoutConfirm(false)}

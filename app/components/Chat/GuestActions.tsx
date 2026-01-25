@@ -4,45 +4,52 @@ import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import 'firebase/compat/auth';
 import { AuthButton } from './AuthButton';
+import { useNotificationStore } from './useNotificationStore';
 
 type Tab = 'login' | 'register';
 
 export default function GuestActions() {
   const [activeTab, setActiveTab] = useState<Tab>('login');
+  const [isLoading, setIsLoading] = useState(false);
 
   const auth = firebase.auth();
   const db = firebase.firestore();
 
+  const { addNotification } = useNotificationStore();
+
   const signInAnonymous = async () => {
+    if (isLoading) return;
+
     try {
+      setIsLoading(true);
       await firebase.auth().signInAnonymously();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      addNotification({
+        message: 'An error occurred during anonymous sign-in.',
+        type: 'error',
+        duration: 3000,
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const signInWithGoogle = async () => {
+    if (isLoading) return;
+
     try {
+      setIsLoading(true);
+
       const provider = new firebase.auth.GoogleAuthProvider();
-      const result = await auth.signInWithPopup(provider);
-
-      const user = result.user;
-      const additionalInfo = result.additionalUserInfo;
-
-      if (!user || !additionalInfo) return;
-
-      if (additionalInfo.isNewUser) {
-        await db
-          .collection('users')
-          .doc(user.uid)
-          .set({
-            email: user.email ?? null,
-            displayName: user.displayName ?? 'User',
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          });
-      }
-    } catch (err) {
-      console.error('Google sign-in error:', err);
+      await auth.signInWithPopup(provider);
+    } catch {
+      addNotification({
+        message: 'An error occurred during anonymous sign-in.',
+        type: 'error',
+        duration: 3000,
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -80,9 +87,12 @@ export default function GuestActions() {
             transition={{ duration: 0.2 }}
             className="flex flex-col gap-3"
           >
-            <AuthButton label="Sign in Anonymously" onClick={signInAnonymous} variant="light" />
-
-            <AuthButton label="Sign in with Google" onClick={signInWithGoogle} variant="dark" />
+            <AuthButton
+              label="Sign in with Google"
+              onClick={signInWithGoogle}
+              variant="dark"
+              loading={isLoading}
+            />
           </motion.div>
         )}
         {activeTab === 'register' && (
@@ -93,7 +103,20 @@ export default function GuestActions() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
             className="flex flex-col gap-3"
-          />
+          >
+            <AuthButton
+              label="Sign in Anonymously"
+              onClick={signInAnonymous}
+              variant="light"
+              loading={isLoading}
+            />
+            <AuthButton
+              label="Sign in with Google"
+              onClick={signInWithGoogle}
+              variant="dark"
+              loading={isLoading}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
