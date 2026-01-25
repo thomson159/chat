@@ -24,22 +24,15 @@ export default function ChatWindow({
   onBack: () => void;
   setMessages: (msgs: Message[]) => void;
 }) {
-  const [timers, setTimers] = useState<Record<number, number>>({});
-  const timerOptions = [
-    { label: '5s', value: 5000 },
-    { label: '10 min', value: 10 * 60 * 1000 },
-    { label: '1 dzień', value: 24 * 60 * 60 * 1000 },
-  ];
-  const [selfDestructIndex, setSelfDestructIndex] = useState(1);
+  const [timers, setTimers] = useState<Record<string, number>>({});
 
-  // countdown
   useEffect(() => {
     const interval = setInterval(() => {
       setTimers((prev) => {
-        const updated: Record<number, number> = {};
-        Object.keys(prev).forEach((key) => {
-          const timeLeft = prev[Number(key)] - 1000;
-          if (timeLeft > 0) updated[Number(key)] = timeLeft;
+        const updated: Record<string, number> = {};
+        Object.entries(prev).forEach(([id, time]) => {
+          const next = time - 1000;
+          if (next > 0) updated[id] = next;
         });
         return updated;
       });
@@ -48,40 +41,30 @@ export default function ChatWindow({
     return () => clearInterval(interval);
   }, []);
 
-  // init timers
   useEffect(() => {
-    const newTimers: Record<number, number> = {};
+    const nextTimers: Record<string, number> = {};
     messages.forEach((msg) => {
-      if (msg.selfDestructTime) newTimers[msg.id] = msg.selfDestructTime;
+      if (msg.selfDestructTime) {
+        nextTimers[msg.id] = msg.selfDestructTime;
+      }
     });
-    setTimers(newTimers);
+    setTimers(nextTimers);
   }, [messages]);
 
-  // remove expired
   useEffect(() => {
     const expired = Object.entries(timers)
       .filter(([_, t]) => t <= 0)
-      .map(([id]) => Number(id));
+      .map(([id]) => id);
 
-    if (expired.length > 0) {
+    if (expired.length) {
       setMessages(messages.filter((m) => !expired.includes(m.id)));
     }
   }, [timers, messages, setMessages]);
 
   return (
-    <motion.div
-      key="chat"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="flex flex-col h-[520px]"
-    >
-      {/* HEADER */}
+    <motion.div className="flex flex-col h-[520px]">
       <div className="p-4 border-b border-neutral-800 flex items-center gap-3">
-        <button
-          onClick={onBack}
-          className="cursor-pointer p-2 rounded-full hover:bg-neutral-800 transition"
-        >
+        <button onClick={onBack}>
           <ArrowLeft size={18} />
         </button>
 
@@ -93,19 +76,8 @@ export default function ChatWindow({
           <span className="text-sm font-medium">{friend.nick}</span>
           <span className="text-xs text-neutral-400">online</span>
         </div>
-
-        <button
-          onClick={() =>
-            setSelfDestructIndex((p) => (p + 1) % timerOptions.length)
-          }
-          className="ml-auto flex items-center gap-1 bg-neutral-700 px-2 py-1 rounded-full text-xs"
-        >
-          <Clock size={14} />
-          {timerOptions[selfDestructIndex].label}
-        </button>
       </div>
 
-      {/* MESSAGES */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
         <AnimatePresence>
           {messages.map((msg) => (
@@ -114,15 +86,15 @@ export default function ChatWindow({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm flex items-center gap-2 ${
+              className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm ${
                 msg.fromMe
                   ? 'ml-auto bg-neutral-100 text-neutral-900'
                   : 'bg-neutral-800 text-neutral-100'
               }`}
             >
-              <span>{msg.text}</span>
+              {msg.text}
               {msg.selfDestructTime && (
-                <span className="text-xs text-neutral-400">
+                <span className="ml-2 text-xs text-neutral-400">
                   {Math.ceil((timers[msg.id] || 0) / 1000)}s
                 </span>
               )}
@@ -134,14 +106,13 @@ export default function ChatWindow({
         <div ref={scrollRef} />
       </div>
 
-      {/* INPUT */}
       <div className="p-4 border-t border-neutral-800 flex items-center gap-3">
         <input
           value={messageInput}
           onChange={(e) => setMessageInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-          placeholder="Napisz wiadomość"
           className="flex-1 bg-neutral-800 rounded-xl px-4 py-3 text-sm outline-none"
+          placeholder="Napisz wiadomość"
         />
         <button
           onClick={sendMessage}

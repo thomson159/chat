@@ -10,7 +10,7 @@ export function FriendList({
   onSelectRemoveFriend,
 }: {
   friends: Friend[];
-  conversations: Record<number, Message[]>;
+  conversations: Record<string, Message[]>;
   isRemoving: boolean;
   onSelectFriend: (f: Friend) => void;
   onSelectRemoveFriend: (f: Friend) => void;
@@ -20,7 +20,7 @@ export function FriendList({
       <AnimatePresence>
         {friends.map((friend) => {
           const unreadCount = (conversations[friend.id] || []).filter(
-            (m) => !m.fromMe,
+            (m) => !m.fromMe
           ).length;
 
           return (
