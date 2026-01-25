@@ -98,7 +98,9 @@ export default function UserProfile() {
         err instanceof Error
           ? err.message.includes('wrong-password')
             ? 'Obecne hasło jest nieprawidłowe'
-            : err.message
+            : err.message.includes('too-many-requests')
+              ? 'Zbyt wiele prób. Spróbuj ponownie później'
+              : err.message
           : 'Błąd podczas zmiany hasła'
       );
     }
@@ -165,7 +167,13 @@ export default function UserProfile() {
             onPasswordChange={setPassword}
             onConfirmPasswordChange={setConfirmPassword}
             onCurrentPasswordChange={onCurrentPasswordChange}
-            onCancel={() => setMode('view')}
+            onCancel={() => {
+              setMode('view');
+              setPasswordError('');
+              setPassword('');
+              setConfirmPassword('');
+              setCurrentPassword('');
+            }}
             onSave={resetPassword}
             isLoading={isResetting}
           />
@@ -183,9 +191,21 @@ export default function UserProfile() {
         nick={editNick}
         id={currentUser?.uid}
         isAnonymous={currentUser?.isAnonymous}
-        onEdit={() => setMode('edit')}
+        onEdit={() => {
+          setMode('edit');
+          setPasswordError('');
+          setPassword('');
+          setConfirmPassword('');
+          setCurrentPassword('');
+        }}
         onReset={() => setMode('reset')}
-        onLogout={() => setShowLogoutConfirm(true)}
+        onLogout={() => {
+          setPasswordError('');
+          setPassword('');
+          setConfirmPassword('');
+          setCurrentPassword('');
+          setShowLogoutConfirm(true);
+        }}
       />
       {renderContent()}
       <LogoutConfirmModal
