@@ -21,36 +21,37 @@ export default function EditMode({
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
-      <div>
-        Profil
-      </div>
+      <div className="text-lg font-semibold">Profil</div>
+
+      {/* Nick */}
       <FormInput
-        disabled
         value={nick}
         onChange={(e) => onNickChange(e.target.value)}
         placeholder="Nick"
       />
+
+      {/* Email */}
       <div className="flex flex-col gap-1">
         <FormInput value={email || ""} disabled placeholder="Email" />
-        <div className="flex items-center justify-between text-xs mt-2" style={{ minHeight: 24 }}>
+
+        <div
+          className="flex items-center justify-between text-xs mt-2"
+          style={{ minHeight: 24 }}
+        >
           {emailVerified ? (
             <span className="text-green-400">Email zweryfikowany</span>
           ) : (
-            <>
-              <span className="text-yellow-400">Email niezweryfikowany</span>
-              {/* <button className="cursor-pointer text-neutral-100 underline hover:text-white transition">
-                Zweryfikuj email
-              </button> */}
-            </>
+            <span className="text-yellow-400">Email niezweryfikowany</span>
           )}
         </div>
-        {/* <FormInput className="mt-2" value={phone || ""} disabled placeholder="Phone" /> */}
       </div>
+
+      {/* Buttons */}
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        {/* <FormButton variant="primary" onClick={onSave}>
+        <FormButton variant="primary" onClick={onSave}>
           Zapisz
-        </FormButton> */}
+        </FormButton>
       </div>
     </div>
   );

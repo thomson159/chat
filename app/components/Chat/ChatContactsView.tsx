@@ -1,7 +1,27 @@
+// ChatContactsView.tsx
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search } from 'lucide-react';
-import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  getAuth,
+  onAuthStateChanged,
+  type User
+} from 'firebase/auth';
+import {
+  getFirestore,
+  collection,
+  doc,
+  query,
+  where,
+  getDocs,
+  setDoc,
+  onSnapshot,
+  addDoc,
+  orderBy,
+  serverTimestamp,
+  deleteDoc
+} from 'firebase/firestore';
+
 import UserProfile from './UserProfile';
 import ChatWindow from './ChatWindow';
 import { AddFriendModal, RemoveFriendModal } from './Modal';
@@ -11,135 +31,189 @@ import { MAX_LENGTH } from './ResetMode';
 import Notifications from './Notifications';
 
 export interface Friend {
-  id: number;
+  uid: string;
   nick: string;
+  email: string;
+  chatId: string;
   online?: boolean;
 }
 
 export interface Message {
-  id: number;
+  id: string;
   fromMe: boolean;
   text: string;
-  selfDestructTime?: number;
   createdAt?: number;
 }
 
 export default function ChatContactsView() {
   const auth = getAuth();
+  const db = getFirestore();
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [activeFriend, setActiveFriend] = useState<Friend | null>(null);
+
+  const [queryText, setQueryText] = useState('');
+  const [isAdding, setIsAdding] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [friendToRemove, setFriendToRemove] = useState<Friend | null>(null);
+  const [newEmail, setNewEmail] = useState('');
+
+  const [messages, setMessages] = useState<Message[]>([]);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // ---------------------------------------
+  // Auth listener
+  // ---------------------------------------
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setAuthLoading(false);
     });
-
     return () => unsub();
   }, [auth]);
 
-  const [friends, setFriends] = useState<Friend[]>([
-    { id: 1, nick: 'shadowfox', online: true },
-    { id: 2, nick: 'nightowl', online: false },
-    { id: 3, nick: 'blackwave', online: true },
-  ]);
+  // ---------------------------------------
+  // Realtime friends
+  // ---------------------------------------
+  useEffect(() => {
+    if (!currentUser) return;
 
-  const [query, setQuery] = useState('');
-  const [isAdding, setIsAdding] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false);
-  const [friendToRemove, setFriendToRemove] = useState<Friend | null>(null);
-  const [newNick, setNewNick] = useState('');
-  const [activeFriend, setActiveFriend] = useState<Friend | null>(null);
+    const ref = collection(db, 'users', currentUser.uid, 'friends');
+    const unsub = onSnapshot(ref, (snap) => {
+      const data = snap.docs.map((d) => d.data() as Friend);
+      setFriends(data);
+    });
 
-  const [conversations, setConversations] = useState<Record<number, Message[]>>({
-    1: [{ id: 1, fromMe: false, text: 'Hej 👋' }],
-    2: [{ id: 1, fromMe: false, text: 'Cześć' }],
-    3: [],
-  });
+    return () => unsub();
+  }, [currentUser, db]);
 
-  const [messageInput, setMessageInput] = useState('');
-  const [typing, setTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const [selfDestructTime, setSelfDestructTime] = useState<number | undefined>();
+  // ---------------------------------------
+  // Realtime messages
+  // ---------------------------------------
+  useEffect(() => {
+    if (!activeFriend) return;
 
-  const addFriend = () => {
-    if (!newNick.trim()) return;
-    const id = Date.now();
-    setFriends((p) => [...p, { id, nick: newNick.trim(), online: true }]);
-    setConversations((p) => ({ ...p, [id]: [] }));
-    setNewNick('');
+    const ref = collection(db, 'chats', activeFriend.chatId, 'messages');
+    const q = query(ref, orderBy('createdAt'));
+
+    const unsub = onSnapshot(q, (snap) => {
+      const data = snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        fromMe: d.data().senderId === currentUser?.uid,
+      })) as Message[];
+
+      setMessages(data);
+      scrollToBottom();
+    });
+
+    return () => unsub();
+  }, [activeFriend, db, currentUser]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // ---------------------------------------
+  // ➕ Add friend by email
+  // ---------------------------------------
+  const addFriend = async () => {
+    if (!currentUser || !newEmail.trim()) return;
+
+    const usersRef = collection(db, 'users');
+    const q = query(usersRef, where('email', '==', newEmail.trim()));
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+      alert('Nie znaleziono użytkownika');
+      return;
+    }
+
+    const friendDoc = snap.docs[0];
+    const friendUid = friendDoc.id;
+    const friendData = friendDoc.data();
+
+    if (friendUid === currentUser.uid) {
+      alert('Nie możesz dodać siebie');
+      return;
+    }
+
+    const chatRef = doc(collection(db, 'chats'));
+    await setDoc(chatRef, {
+      members: [currentUser.uid, friendUid],
+      createdAt: serverTimestamp(),
+    });
+
+    const payload = {
+      uid: friendUid,
+      nick: friendData.displayName,
+      email: friendData.email,
+      chatId: chatRef.id,
+      createdAt: serverTimestamp(),
+    };
+
+    await setDoc(
+      doc(db, 'users', currentUser.uid, 'friends', friendUid),
+      payload
+    );
+
+    await setDoc(
+      doc(db, 'users', friendUid, 'friends', currentUser.uid),
+      {
+        uid: currentUser.uid,
+        nick: currentUser.displayName,
+        email: currentUser.email,
+        chatId: chatRef.id,
+        createdAt: serverTimestamp(),
+      }
+    );
+
+    setNewEmail('');
     setIsAdding(false);
   };
 
-  const removeFriend = () => {
-    if (!friendToRemove) return;
-    setFriends((p) => p.filter((f) => f.id !== friendToRemove.id));
-    setConversations((p) => {
-      const copy = { ...p };
-      delete copy[friendToRemove.id];
-      return copy;
-    });
+  // ---------------------------------------
+  // 🗑 Remove friend
+  // ---------------------------------------
+  const removeFriend = async () => {
+    if (!currentUser || !friendToRemove) return;
+
+    await deleteDoc(
+      doc(db, 'users', currentUser.uid, 'friends', friendToRemove.uid)
+    );
+
     setFriendToRemove(null);
     setIsRemoving(false);
   };
 
-  const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
+  // ---------------------------------------
+  // 💬 Send message
+  // ---------------------------------------
+  const sendMessage = async (text: string) => {
+    if (!currentUser || !activeFriend || !text.trim()) return;
 
-  const sendMessage = () => {
-    if (!messageInput.trim() || !activeFriend) return;
+    const ref = collection(db, 'chats', activeFriend.chatId, 'messages');
 
-    const msg: Message = {
-      id: Date.now(),
-      fromMe: true,
-      text: messageInput.trim(),
-      selfDestructTime,
-    };
-
-    setConversations((p) => ({
-      ...p,
-      [activeFriend.id]: [...(p[activeFriend.id] || []), msg],
-    }));
-
-    setMessageInput('');
-    setTyping(true);
-
-    setTimeout(() => {
-      setConversations((p) => ({
-        ...p,
-        [activeFriend.id]: [
-          ...(p[activeFriend.id] || []),
-          { id: Date.now() + 1, fromMe: false, text: '…' },
-        ],
-      }));
-      setTyping(false);
-    }, 1200);
+    await addDoc(ref, {
+      text,
+      senderId: currentUser.uid,
+      createdAt: serverTimestamp(),
+    });
   };
-
-  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [activeFriend, messages, typing]);
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
-      <div className='absolute top-4 p-4 text-xs text-neutral-500'>
-        Aplikacja zachowuje sesje uzytkownika, pamietaj aby sie wylogowac.
-      </div>
       <Notifications />
+
       <div className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl overflow-hidden">
         <AnimatePresence mode="wait">
           {!activeFriend && (
-            <motion.div
-              key="list"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
+            <motion.div>
               <UserProfile />
+
               {!authLoading && currentUser && (
                 <>
                   <div className="p-5 border-b border-neutral-800 flex justify-between">
@@ -150,23 +224,20 @@ export default function ChatContactsView() {
                       toggleRemove={() => setIsRemoving((p) => !p)}
                     />
                   </div>
+
                   <div className="p-4 border-b border-neutral-800">
-                    <div className="flex items-center gap-2 bg-neutral-800 rounded-xl px-3 py-2">
-                      <Search size={16} className="text-neutral-400" />
-                      <input
-                        maxLength={MAX_LENGTH}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Szukaj znajomego"
-                        className="bg-transparent outline-none text-sm flex-1"
-                      />
-                    </div>
+                    <input
+                      value={queryText}
+                      onChange={(e) => setQueryText(e.target.value)}
+                      placeholder="Szukaj znajomego"
+                      className="bg-neutral-800 rounded-xl px-3 py-2 w-full text-sm"
+                    />
                   </div>
+
                   <FriendList
                     friends={friends.filter((f) =>
-                      f.nick.toLowerCase().includes(query.toLowerCase()),
+                      f.nick.toLowerCase().includes(queryText.toLowerCase())
                     )}
-                    conversations={conversations}
                     isRemoving={isRemoving}
                     onSelectFriend={setActiveFriend}
                     onSelectRemoveFriend={setFriendToRemove}
@@ -175,28 +246,28 @@ export default function ChatContactsView() {
               )}
             </motion.div>
           )}
+
           {activeFriend && (
             <ChatWindow
               friend={activeFriend}
               messages={messages}
-              typing={typing}
-              messageInput={messageInput}
-              setMessageInput={setMessageInput}
               sendMessage={sendMessage}
               scrollRef={messagesEndRef}
               onBack={() => setActiveFriend(null)}
-              setMessages={(msgs) => setConversations((p) => ({ ...p, [activeFriend.id]: msgs }))}
             />
           )}
         </AnimatePresence>
       </div>
+
       <AddFriendModal
         isOpen={isAdding}
         onClose={() => setIsAdding(false)}
         onAdd={addFriend}
-        newNick={newNick}
-        setNewNick={setNewNick}
+        newNick={newEmail}
+        setNewNick={setNewEmail}
+        label="Email znajomego"
       />
+
       <RemoveFriendModal
         friend={friendToRemove}
         onClose={() => setFriendToRemove(null)}
