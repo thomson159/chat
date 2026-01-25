@@ -72,11 +72,13 @@ export function FormButton({
 
 type Props = {
   password: string;
+  currentPassword: string;
   confirmPassword: string;
   error: string;
   email?: string | null;
   onPasswordChange: (v: string) => void;
   onConfirmPasswordChange: (v: string) => void;
+  onCurrentPasswordChange: (v: string) => void;
   onCancel: () => void;
   onSave: () => void;
 };
@@ -86,6 +88,8 @@ export default function ResetMode({
   confirmPassword,
   error,
   email,
+  currentPassword,
+  onCurrentPasswordChange,
   onPasswordChange,
   onConfirmPasswordChange,
   onCancel,
@@ -93,17 +97,20 @@ export default function ResetMode({
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
-      {!email && <div className="text-xs text-red-500">Do konta musi byc przypisany adres email aby ustawic haslo.</div>}
       <div>Zmiana hasla</div>
       <FormInput
-        disabled={email ? false : true}
+        type="password"
+        value={currentPassword}
+        onChange={(e) => onCurrentPasswordChange(e.target.value)}
+        placeholder="Obecne hasło"
+      />
+      <FormInput
         type="password"
         value={password}
         onChange={(e) => onPasswordChange(e.target.value)}
         placeholder="Nowe hasło"
       />
       <FormInput
-        disabled={email ? false : true}
         type="password"
         value={confirmPassword}
         onChange={(e) => onConfirmPasswordChange(e.target.value)}
@@ -114,7 +121,7 @@ export default function ResetMode({
       </div>
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        <FormButton disabled={email ? false : true} variant="primary" onClick={onSave}>
+        <FormButton variant="primary" onClick={onSave}>
           Zapisz
         </FormButton>
       </div>

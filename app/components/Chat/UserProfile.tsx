@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, type User, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import { LogoutConfirmModal } from './Modal';
@@ -18,6 +18,7 @@ export default function UserProfile() {
   const [mode, setMode] = useState<'view' | 'edit' | 'reset'>('view');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -35,26 +36,66 @@ export default function UserProfile() {
 
   const { addNotification } = useNotificationStore();
 
-  const resetPassword = () => {
+  const onCurrentPasswordChange = (value: string) => {
+    setCurrentPassword(value);
+  };
+
+  const resetPassword = async () => {
+    if (!currentUser?.email) {
+      setPasswordError('No email associated with this account.');
+      return;
+    }
+
     if (password.length < 6 || confirmPassword.length < 6) {
       setPasswordError('Hasło musi mieć minimum 6 znaków');
       return;
     }
+
     if (password !== confirmPassword) {
       setPasswordError('Hasła nie są takie same');
       return;
     }
 
-    addNotification({
-      message: `Hasło zostało zmienione pomyślnie.`,
-      type: 'success',
-      duration: 3000,
-    });
+    if (currentPassword.length <= 0) {
+      setPasswordError('Obecne haslo nie może być puste');
+      return;
+    }
 
-    setPasswordError('');
-    setPassword('');
-    setConfirmPassword('');
-    setMode('view');
+    if (password === currentPassword) {
+      setPasswordError('Nowe hasło nie może być takie samo jak obecne');
+      return;
+    }
+
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await updatePassword(currentUser, password);
+
+      addNotification({
+        message: `Hasło zostało zmienione pomyślnie.`,
+        type: 'success',
+        duration: 3000,
+      });
+
+      setPasswordError('');
+      setPassword('');
+      setConfirmPassword('');
+      setCurrentPassword('');
+      setMode('view');
+    } catch (err) {
+      addNotification({
+        message: `Błąd podczas zmiany hasła`,
+        type: 'error',
+        duration: 3000,
+      });
+      setPasswordError(
+        err instanceof Error
+          ? err.message.includes('wrong-password')
+            ? 'Obecne hasło jest nieprawidłowe'
+            : err.message
+          : 'Błąd podczas zmiany hasła'
+      );
+    }
   };
 
   const logout = async () => {
@@ -89,9 +130,7 @@ export default function UserProfile() {
 
     switch (mode) {
       case 'view':
-        return (
-          <></>
-        );
+        return <></>;
 
       case 'edit':
         return (
@@ -112,9 +151,11 @@ export default function UserProfile() {
             email={email}
             password={password}
             confirmPassword={confirmPassword}
+            currentPassword={currentPassword}
             error={passwordError}
             onPasswordChange={setPassword}
             onConfirmPasswordChange={setConfirmPassword}
+            onCurrentPasswordChange={onCurrentPasswordChange}
             onCancel={() => setMode('view')}
             onSave={resetPassword}
           />
