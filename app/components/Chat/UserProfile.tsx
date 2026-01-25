@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getAuth, onAuthStateChanged, type User, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
+import {
+  getAuth,
+  onAuthStateChanged,
+  type User,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
+} from 'firebase/auth';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import { LogoutConfirmModal } from './Modal';
@@ -15,6 +22,7 @@ export default function UserProfile() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [editNick, setEditNick] = useState('');
+  const [localEditNick, setLocalEditNick] = useState('');
   const [mode, setMode] = useState<'view' | 'edit' | 'reset'>('view');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,18 +31,20 @@ export default function UserProfile() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
-
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setEditNick(user?.displayName ?? '');
+      setLocalEditNick(user?.displayName ?? '');
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, [auth]);
 
-  const saveProfile = () => setMode('view');
+  const saveProfile = () => {
+    setMode('view');
+  };
 
   const { addNotification } = useNotificationStore();
 
@@ -101,10 +111,9 @@ export default function UserProfile() {
             : err.message.includes('too-many-requests')
               ? 'Zbyt wiele prób. Spróbuj ponownie później'
               : err.message
-          : 'Błąd podczas zmiany hasła'
+          : 'Błąd podczas zmiany hasła',
       );
-    }
-    finally {
+    } finally {
       setIsResetting(false);
     }
   };
@@ -119,12 +128,7 @@ export default function UserProfile() {
         duration: 3000,
       });
     } finally {
-      addNotification({
-        message: 'Logout successful.',
-        type: 'success',
-        duration: 3000,
-      });
-      setMode('view');
+      window.location.reload();
     }
   };
 
@@ -146,11 +150,11 @@ export default function UserProfile() {
       case 'edit':
         return (
           <EditMode
-            nick={editNick}
+            nick={localEditNick}
             email={email}
             emailVerified={emailVerified}
             phone={phoneNumber}
-            onNickChange={setEditNick}
+            onNickChange={setLocalEditNick}
             onCancel={() => setMode('view')}
             onSave={saveProfile}
           />

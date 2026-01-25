@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Friend, Message } from './ChatContactsView';
-import { User } from 'lucide-react';
+import { User, Trash2 } from 'lucide-react';
 
 export function FriendList({
   friends,
@@ -17,20 +17,21 @@ export function FriendList({
 }) {
   return (
     <div className="max-h-[420px] overflow-y-auto">
-      <AnimatePresence>
-        {friends.map((friend) => {
-          const unreadCount = (conversations[friend.id] || []).filter((m) => !m.fromMe).length;
-          return (
-            <FriendItem
-              key={friend.id}
-              friend={friend}
-              unreadCount={unreadCount}
-              isRemoving={isRemoving}
-              onClick={() => (isRemoving ? onSelectRemoveFriend(friend) : onSelectFriend(friend))}
-            />
-          );
-        })}
-      </AnimatePresence>
+      {friends.length !== 0 && (
+        <AnimatePresence>
+          {friends.map((friend) => {
+            return (
+              <FriendItem
+                key={friend.id}
+                friend={friend}
+                unreadCount={2}
+                isRemoving={isRemoving}
+                onClick={() => (isRemoving ? onSelectRemoveFriend(friend) : onSelectFriend(friend))}
+              />
+            );
+          })}
+        </AnimatePresence>
+      )}
       {friends.length === 0 && (
         <div className="text-center text-neutral-500 text-sm py-10">Brak wyników</div>
       )}
@@ -58,14 +59,14 @@ function FriendItem({
       className={`flex items-center justify-between gap-3 px-5 py-4 cursor-pointer transition ${isRemoving ? 'hover:bg-red-800' : 'hover:bg-neutral-800'}`}
     >
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-neutral-700 flex items-center justify-center">
-          <User size={18} />
+        <div
+          className={`w-10 h-10 rounded-full flex items-center justify-center 
+          ${isRemoving ? 'bg-red-200 text-red-600' : 'bg-neutral-700 text-neutral-100'}`}
+        >
+          {isRemoving ? <Trash2 size={18} /> : <User size={18} />}
         </div>
         <div className="flex flex-col">
           <span className="text-sm font-medium">{friend.nick}</span>
-          <span className={`text-xs ${friend.online ? 'text-green-400' : 'text-neutral-500'}`}>
-            {friend.online ? 'online' : 'offline'}
-          </span>
         </div>
       </div>
       {unreadCount > 0 && (

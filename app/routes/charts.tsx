@@ -1,6 +1,6 @@
 import { DashboardCharts } from '~/components/Dashboard/DashboardCharts';
 
-export function meta({ }) {
+export function meta({}) {
   return [{ title: 'Dashboard' }, { name: 'description', content: 'Dashboard' }];
 }
 

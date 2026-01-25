@@ -31,9 +31,7 @@ export function AddFriendModal({
       return;
     }
 
-    const end =
-      prefix.slice(0, -1) +
-      String.fromCharCode(prefix.charCodeAt(prefix.length - 1) + 1);
+    const end = prefix.slice(0, -1) + String.fromCharCode(prefix.charCodeAt(prefix.length - 1) + 1);
 
     const snapshot = await db
       .collection('publicUsers')
@@ -47,7 +45,7 @@ export function AddFriendModal({
       snapshot.docs.map((doc) => ({
         id: doc.id,
         displayName: doc.data().displayName as string,
-      }))
+      })),
     );
   };
 
@@ -96,18 +94,15 @@ export function AddFriendModal({
                     type="button"
                     onClick={() => {
                       // console.log('selected', u);
-                      setSelectedUser(u)
+                      setSelectedUser(u);
                     }}
-                    className={`cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded transition text-left ${selectedUser?.id === u.id
-                      ? 'bg-neutral-800'
-                      : 'hover:bg-neutral-800'
-                      }`}
+                    className={`cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded transition text-left ${
+                      selectedUser?.id === u.id ? 'bg-neutral-800' : 'hover:bg-neutral-800'
+                    }`}
                   >
                     <User className="w-5 h-5 text-neutral-400 shrink-0" />
                     <div className="flex flex-col">
-                      <span className="text-neutral-200 text-sm font-medium">
-                        {u.displayName}
-                      </span>
+                      <span className="text-neutral-200 text-sm font-medium">{u.displayName}</span>
                     </div>
                   </button>
                 </li>

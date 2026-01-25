@@ -1,6 +1,6 @@
 // import { DashboardTable } from '~/components/Dashboard/DashboardTable';
 
-export function meta({ }) {
+export function meta({}) {
   return [{ title: 'Dashboard' }, { name: 'description', content: 'Dashboard' }];
 }
 

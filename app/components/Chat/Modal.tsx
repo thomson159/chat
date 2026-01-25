@@ -6,12 +6,15 @@ export function RemoveFriendModal({
   friend,
   onClose,
   onRemove,
+  isLoading,
 }: {
   friend: Friend | null;
   onClose: () => void;
   onRemove: () => void;
+  isLoading?: boolean;
 }) {
   if (!friend) return null;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -30,15 +33,17 @@ export function RemoveFriendModal({
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
+            disabled={isLoading}
+            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 hover:text-neutral-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Anuluj
           </button>
           <button
             onClick={onRemove}
-            className="cursor-pointer px-4 py-2 text-sm rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition"
+            disabled={isLoading}
+            className="cursor-pointer px-4 py-2 text-sm rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Usuń
+            {isLoading ? 'Usuwanie...' : 'Usuń'}
           </button>
         </div>
       </motion.div>

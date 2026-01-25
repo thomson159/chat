@@ -11,6 +11,7 @@ import { MAX_LENGTH } from './ResetMode';
 import Notifications from './Notifications';
 import { AddFriendModal } from './ModalFriends';
 import { useNotificationStore } from './useNotificationStore';
+import firebase from 'firebase/compat/app';
 
 export interface Friend {
   id: string;
@@ -53,10 +54,48 @@ export default function ChatContactsView() {
   const [typing, setTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [selfDestructTime, setSelfDestructTime] = useState<number | undefined>();
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [isRemovingLoading, setIsRemovingLoading] = useState(false);
 
   const { addNotification } = useNotificationStore();
 
-  const addFriend = (uid: string, name: string) => {
+  const db = firebase.firestore();
+
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const fetchFriends = async () => {
+      setFriendsLoading(true);
+      try {
+        const userRef = db.collection('usersFriends').doc(currentUser.uid);
+        const doc = await userRef.get();
+
+        if (!doc.exists) return;
+
+        const data = doc.data();
+        if (!data?.friends || !Array.isArray(data.friends)) return;
+
+        setFriends(
+          data.friends.map((f) => ({
+            id: f.id,
+            nick: f.name,
+          })),
+        );
+
+        const convs: Record<string, Message[]> = {};
+        data.friends.forEach((f) => (convs[f.id] = []));
+        setConversations(convs);
+      } catch (error) {
+        console.error('Błąd pobierania znajomych z Firebase:', error);
+      } finally {
+        setFriendsLoading(false);
+      }
+    };
+
+    fetchFriends();
+  }, [currentUser]);
+
+  const addFriend = async (uid: string, name: string) => {
     if (!name.trim()) return;
 
     const alreadyExists = friends.some((f) => f.id === uid);
@@ -66,26 +105,88 @@ export default function ChatContactsView() {
         type: 'info',
         duration: 3000,
       });
+      setNewNick('');
+      setIsAdding(false);
       return;
     }
 
+    addNotification({
+      message: 'Dodano znajomego!',
+      type: 'success',
+      duration: 3000,
+    });
     setFriends((p) => [...p, { id: uid, nick: name.trim(), online: true }]);
     setConversations((c) => ({ ...c, [uid]: [] }));
-
     setNewNick('');
     setIsAdding(false);
+
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) throw new Error('Użytkownik nie jest zalogowany');
+
+      const userRef = db.collection('usersFriends').doc(currentUser.uid);
+
+      await userRef.set(
+        {
+          friends: firebase.firestore.FieldValue.arrayUnion({
+            id: uid,
+            name: name.trim(),
+          }),
+        },
+        { merge: true },
+      );
+
+      console.log('Znajomy zapisany w Firebase!');
+    } catch (error) {
+      console.error('Błąd zapisu znajomego do Firebase:', error);
+      addNotification({
+        message: 'Nie udało się zapisać znajomego w bazie.',
+        type: 'error',
+        duration: 3000,
+      });
+    }
   };
 
-  const removeFriend = () => {
-    if (!friendToRemove) return;
+  const removeFriend = async () => {
+    if (!friendToRemove || isRemovingLoading) return;
+    setIsRemovingLoading(true);
     setFriends((p) => p.filter((f) => f.id !== friendToRemove.id));
     setConversations((p) => {
       const copy = { ...p };
       delete copy[friendToRemove.id];
       return copy;
     });
+
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) throw new Error('Użytkownik nie jest zalogowany');
+
+      const userRef = db.collection('usersFriends').doc(currentUser.uid);
+
+      await userRef.update({
+        friends: firebase.firestore.FieldValue.arrayRemove({
+          id: friendToRemove.id,
+          name: friendToRemove.nick,
+        }),
+      });
+
+      addNotification({
+        message: 'Znajomy został usunięty!',
+        type: 'success',
+        duration: 3000,
+      });
+    } catch (error) {
+      console.error('Błąd usuwania znajomego z Firebase:', error);
+      addNotification({
+        message: 'Nie udało się usunąć znajomego z bazy.',
+        type: 'error',
+        duration: 3000,
+      });
+    } finally {
+      setIsRemovingLoading(false);
+    }
+
     setFriendToRemove(null);
-    setIsRemoving(false);
   };
 
   const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
@@ -130,7 +231,7 @@ export default function ChatContactsView() {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
-      <div className='absolute top-4 p-4 text-xs text-neutral-500'>
+      <div className="absolute top-4 p-4 text-xs text-neutral-500">
         Aplikacja zachowuje sesje uzytkownika, pamietaj aby sie wylogowac.
       </div>
       <Notifications />
@@ -166,15 +267,32 @@ export default function ChatContactsView() {
                       />
                     </div>
                   </div>
-                  <FriendList
-                    friends={friends.filter((f) =>
-                      f.nick.toLowerCase().includes(query.toLowerCase()),
-                    )}
-                    conversations={conversations}
-                    isRemoving={isRemoving}
-                    onSelectFriend={setActiveFriend}
-                    onSelectRemoveFriend={setFriendToRemove}
-                  />
+                  {friendsLoading ? (
+                    <div className="flex justify-center items-center p-4">
+                      <motion.span
+                        key="loader"
+                        className={`ml-5
+                          h-5 w-5 rounded-full border-2
+                          border-white border-t-transparent
+                        `}
+                        animate={{ opacity: 1, rotate: 360 }}
+                        transition={{
+                          rotate: { repeat: Infinity, duration: 0.8, ease: 'linear' },
+                          opacity: { duration: 0.15 },
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <FriendList
+                      friends={friends.filter((f) =>
+                        f.nick.toLowerCase().includes(query.toLowerCase()),
+                      )}
+                      conversations={conversations}
+                      isRemoving={isRemoving}
+                      onSelectFriend={setActiveFriend}
+                      onSelectRemoveFriend={setFriendToRemove}
+                    />
+                  )}
                 </>
               )}
             </motion.div>
@@ -205,6 +323,7 @@ export default function ChatContactsView() {
         friend={friendToRemove}
         onClose={() => setFriendToRemove(null)}
         onRemove={removeFriend}
+        isLoading={isRemovingLoading}
       />
     </div>
   );

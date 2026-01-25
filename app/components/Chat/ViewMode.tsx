@@ -22,14 +22,7 @@ const menuVariants: Variants = {
   exit: { opacity: 0, scale: 0.95, y: -4 },
 };
 
-export default function ViewMode({
-  nick,
-  id,
-  isAnonymous,
-  onEdit,
-  onReset,
-  onLogout,
-}: Props) {
+export default function ViewMode({ nick, id, isAnonymous, onEdit, onReset, onLogout }: Props) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -54,18 +47,21 @@ export default function ViewMode({
         </h2>
         <span className="text-xs text-neutral-500">{id}</span>
         {isAnonymous && (
-          <span className="text-xs text-red-500">Nie ma przypisanego email oraz hasla, po wylogowaniu nie zalogujesz sie ponownie.</span>
+          <span className="text-xs text-red-500">
+            Nie ma przypisanego email oraz hasla, po wylogowaniu nie zalogujesz sie ponownie.
+          </span>
         )}
       </div>
       <div className="ml-auto relative" ref={menuRef}>
         <button
-          onClick={() => setOpen(prev => !prev)}
+          onClick={() => setOpen((prev) => !prev)}
           className="cursor-pointer w-10 h-10 rounded-full bg-neutral-800 hover:bg-neutral-700 flex items-center justify-center transition"
         >
           <MoreVertical
             size={18}
-            className={`transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] ${open ? 'rotate-90' : 'rotate-0'
-              }`}
+            className={`transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+              open ? 'rotate-90' : 'rotate-0'
+            }`}
           />
         </button>
         <AnimatePresence>
@@ -124,10 +120,9 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${danger
-        ? 'text-red-500 hover:bg-red-500/10'
-        : 'text-neutral-200 hover:bg-neutral-800'
-        }`}
+      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${
+        danger ? 'text-red-500 hover:bg-red-500/10' : 'text-neutral-200 hover:bg-neutral-800'
+      }`}
     >
       {icon}
       {label}

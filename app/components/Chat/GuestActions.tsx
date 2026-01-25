@@ -43,13 +43,17 @@ export default function GuestActions() {
       const provider = new firebase.auth.GoogleAuthProvider();
       const result = await auth.signInWithPopup(provider);
 
-      if (result?.additionalUserInfo?.isNewUser) {
-        const userRef = db.collection('publicUsers').doc(result?.user?.uid);
-        userRef.set({
-          displayName: result?.user?.displayName,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
+      const userRef = db.collection('publicUsers').doc(result?.user?.uid);
+      userRef.set({
+        displayName: result?.user?.displayName,
+      });
+      // if (result?.additionalUserInfo?.isNewUser) {
+      //   const userRef = db.collection('publicUsers').doc(result?.user?.uid);
+      //   userRef.set({
+      //     displayName: result?.user?.displayName,
+      //     createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      //   });
+      // }
     } catch {
       addNotification({
         message: 'An error occurred during anonymous sign-in.',
@@ -72,15 +76,17 @@ export default function GuestActions() {
         />
         <button
           onClick={() => setActiveTab('login')}
-          className={`cursor-pointer elative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'login' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
-            }`}
+          className={`cursor-pointer elative z-10 flex-1 py-2 text-sm font-medium transition ${
+            activeTab === 'login' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+          }`}
         >
           Login
         </button>
         <button
           onClick={() => setActiveTab('register')}
-          className={`cursor-pointer relative z-10 flex-1 py-2 text-sm font-medium transition ${activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
-            }`}
+          className={`cursor-pointer relative z-10 flex-1 py-2 text-sm font-medium transition ${
+            activeTab === 'register' ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+          }`}
         >
           Register
         </button>

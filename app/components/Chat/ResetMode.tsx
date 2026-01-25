@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
 export const MAX_LENGTH = 20;
 
 export function FormInput({ type, className, onChange, ...props }: InputProps) {
-  const isPassword = type === "password";
+  const isPassword = type === 'password';
   const [visible, setVisible] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,7 +18,7 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
     <div className="relative w-full">
       <input
         {...props}
-        type={isPassword && visible ? "text" : type}
+        type={isPassword && visible ? 'text' : type}
         maxLength={MAX_LENGTH}
         onChange={handleChange}
         className={`
@@ -26,8 +26,8 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
           bg-neutral-800 text-neutral-100
           placeholder:text-neutral-500
           disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed
-          ${isPassword ? "pr-10" : ""}
-          ${className || ""}
+          ${isPassword ? 'pr-10' : ''}
+          ${className || ''}
         `}
       />
       {isPassword && (
@@ -44,28 +44,28 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
 }
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary";
+  variant?: 'primary' | 'secondary';
 };
 
 export function FormButton({
-  variant = "secondary",
+  variant = 'secondary',
   className,
   disabled,
   ...props
 }: ButtonProps & { disabled?: boolean }) {
-  const base = "px-3 py-1 rounded-xl text-sm transition";
-  const cursorClass = disabled ? "cursor-not-allowed" : "cursor-pointer";
+  const base = 'px-3 py-1 rounded-xl text-sm transition';
+  const cursorClass = disabled ? 'cursor-not-allowed' : 'cursor-pointer';
 
   const variants = {
-    secondary: "bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
-    primary: "bg-neutral-100 text-neutral-900 hover:bg-white",
+    secondary: 'bg-neutral-800 text-neutral-100 hover:bg-neutral-700',
+    primary: 'bg-neutral-100 text-neutral-900 hover:bg-white',
   };
 
   return (
     <button
       {...props}
       disabled={disabled}
-      className={`${base} ${cursorClass} ${variants[variant]} ${className || ""}`}
+      className={`${base} ${cursorClass} ${variants[variant]} ${className || ''}`}
     />
   );
 }
@@ -95,7 +95,7 @@ export default function ResetMode({
   onConfirmPasswordChange,
   onCancel,
   onSave,
-  isLoading
+  isLoading,
 }: Props) {
   return (
     <div className="flex flex-col gap-3 w-full">
