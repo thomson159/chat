@@ -11,13 +11,13 @@ import { MAX_LENGTH } from './ResetMode';
 import Notifications from './Notifications';
 
 export interface Friend {
-  id: number;
+  id: string;
   nick: string;
   online?: boolean;
 }
 
 export interface Message {
-  id: number;
+  id: string;
   fromMe: boolean;
   text: string;
   selfDestructTime?: number;
@@ -35,16 +35,10 @@ export default function ChatContactsView() {
       setCurrentUser(user);
       setAuthLoading(false);
     });
-
     return () => unsub();
   }, [auth]);
 
-  const [friends, setFriends] = useState<Friend[]>([
-    { id: 1, nick: 'shadowfox', online: true },
-    { id: 2, nick: 'nightowl', online: false },
-    { id: 3, nick: 'blackwave', online: true },
-  ]);
-
+  const [friends, setFriends] = useState<Friend[]>([]);
   const [query, setQuery] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -52,84 +46,99 @@ export default function ChatContactsView() {
   const [newNick, setNewNick] = useState('');
   const [activeFriend, setActiveFriend] = useState<Friend | null>(null);
 
-  const [conversations, setConversations] = useState<Record<number, Message[]>>({
-    1: [{ id: 1, fromMe: false, text: 'Hej 👋' }],
-    2: [{ id: 1, fromMe: false, text: 'Cześć' }],
-    3: [],
-  });
+  const [conversations, setConversations] = useState<Record<string, Message[]>>(
+    {}
+  );
 
   const [messageInput, setMessageInput] = useState('');
   const [typing, setTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const [selfDestructTime, setSelfDestructTime] = useState<number | undefined>();
 
+  // ✅ ADD FRIEND
   const addFriend = () => {
-    if (!newNick.trim()) return;
-    const id = Date.now();
-    setFriends((p) => [...p, { id, nick: newNick.trim(), online: true }]);
-    setConversations((p) => ({ ...p, [id]: [] }));
+    const nick = newNick.trim();
+    if (!nick) return;
+
+    const id = crypto.randomUUID();
+
+    const friend: Friend = {
+      id,
+      nick,
+      online: true,
+    };
+
+    setFriends((prev) => [...prev, friend]);
+    setConversations((prev) => ({ ...prev, [id]: [] }));
     setNewNick('');
     setIsAdding(false);
   };
 
+  // ✅ REMOVE FRIEND
   const removeFriend = () => {
     if (!friendToRemove) return;
-    setFriends((p) => p.filter((f) => f.id !== friendToRemove.id));
-    setConversations((p) => {
-      const copy = { ...p };
+
+    setFriends((prev) => prev.filter((f) => f.id !== friendToRemove.id));
+    setConversations((prev) => {
+      const copy = { ...prev };
       delete copy[friendToRemove.id];
       return copy;
     });
+
+    if (activeFriend?.id === friendToRemove.id) {
+      setActiveFriend(null);
+    }
+
     setFriendToRemove(null);
     setIsRemoving(false);
   };
 
-  const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
+  const messages = activeFriend
+    ? conversations[activeFriend.id] || []
+    : [];
 
+  // ✅ SEND MESSAGE
   const sendMessage = () => {
     if (!messageInput.trim() || !activeFriend) return;
 
     const msg: Message = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
       fromMe: true,
       text: messageInput.trim(),
-      selfDestructTime,
+      createdAt: Date.now(),
     };
 
-    setConversations((p) => ({
-      ...p,
-      [activeFriend.id]: [...(p[activeFriend.id] || []), msg],
+    setConversations((prev) => ({
+      ...prev,
+      [activeFriend.id]: [...(prev[activeFriend.id] || []), msg],
     }));
 
     setMessageInput('');
     setTyping(true);
 
     setTimeout(() => {
-      setConversations((p) => ({
-        ...p,
-        [activeFriend.id]: [
-          ...(p[activeFriend.id] || []),
-          { id: Date.now() + 1, fromMe: false, text: '…' },
-        ],
+      const reply: Message = {
+        id: crypto.randomUUID(),
+        fromMe: false,
+        text: '…',
+        createdAt: Date.now(),
+      };
+
+      setConversations((prev) => ({
+        ...prev,
+        [activeFriend.id]: [...(prev[activeFriend.id] || []), reply],
       }));
       setTyping(false);
-    }, 1200);
-  };
-
-  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior });
+    }, 1000);
   };
 
   useEffect(() => {
-    scrollToBottom();
-  }, [activeFriend, messages, typing]);
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, typing]);
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 flex justify-center items-center">
-      <div className='absolute top-4 p-4 text-xs text-neutral-500'>
-        Aplikacja zachowuje sesje uzytkownika, pamietaj aby sie wylogowac.
-      </div>
       <Notifications />
+
       <div className="w-full max-w-md bg-neutral-900 rounded-2xl shadow-xl overflow-hidden">
         <AnimatePresence mode="wait">
           {!activeFriend && (
@@ -140,6 +149,7 @@ export default function ChatContactsView() {
               exit={{ opacity: 0 }}
             >
               <UserProfile />
+
               {!authLoading && currentUser && (
                 <>
                   <div className="p-5 border-b border-neutral-800 flex justify-between">
@@ -150,6 +160,7 @@ export default function ChatContactsView() {
                       toggleRemove={() => setIsRemoving((p) => !p)}
                     />
                   </div>
+
                   <div className="p-4 border-b border-neutral-800">
                     <div className="flex items-center gap-2 bg-neutral-800 rounded-xl px-3 py-2">
                       <Search size={16} className="text-neutral-400" />
@@ -162,9 +173,10 @@ export default function ChatContactsView() {
                       />
                     </div>
                   </div>
+
                   <FriendList
                     friends={friends.filter((f) =>
-                      f.nick.toLowerCase().includes(query.toLowerCase()),
+                      f.nick.toLowerCase().includes(query.toLowerCase())
                     )}
                     conversations={conversations}
                     isRemoving={isRemoving}
@@ -175,6 +187,7 @@ export default function ChatContactsView() {
               )}
             </motion.div>
           )}
+
           {activeFriend && (
             <ChatWindow
               friend={activeFriend}
@@ -185,11 +198,17 @@ export default function ChatContactsView() {
               sendMessage={sendMessage}
               scrollRef={messagesEndRef}
               onBack={() => setActiveFriend(null)}
-              setMessages={(msgs) => setConversations((p) => ({ ...p, [activeFriend.id]: msgs }))}
+              setMessages={(msgs) =>
+                setConversations((prev) => ({
+                  ...prev,
+                  [activeFriend.id]: msgs,
+                }))
+              }
             />
           )}
         </AnimatePresence>
       </div>
+
       <AddFriendModal
         isOpen={isAdding}
         onClose={() => setIsAdding(false)}
@@ -197,6 +216,7 @@ export default function ChatContactsView() {
         newNick={newNick}
         setNewNick={setNewNick}
       />
+
       <RemoveFriendModal
         friend={friendToRemove}
         onClose={() => setFriendToRemove(null)}
