@@ -21,6 +21,8 @@ export default function UserProfile() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -41,6 +43,8 @@ export default function UserProfile() {
   };
 
   const resetPassword = async () => {
+    if (isResetting) return;
+
     if (!currentUser?.email) {
       setPasswordError('No email associated with this account.');
       return;
@@ -67,6 +71,8 @@ export default function UserProfile() {
     }
 
     try {
+      setIsResetting(true);
+
       const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
       await reauthenticateWithCredential(currentUser, credential);
       await updatePassword(currentUser, password);
@@ -95,6 +101,9 @@ export default function UserProfile() {
             : err.message
           : 'Błąd podczas zmiany hasła'
       );
+    }
+    finally {
+      setIsResetting(false);
     }
   };
 
@@ -158,6 +167,7 @@ export default function UserProfile() {
             onCurrentPasswordChange={onCurrentPasswordChange}
             onCancel={() => setMode('view')}
             onSave={resetPassword}
+            isLoading={isResetting}
           />
         );
     }
