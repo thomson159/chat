@@ -62,6 +62,45 @@ export default function ChatContactsView() {
   const db = firebase.firestore();
 
   useEffect(() => {
+    if (!activeFriend || !currentUser) return;
+
+    const chatId = [currentUser.uid, activeFriend.id].sort().join('_');
+    const chatRef = db.collection('privateChatsMessages').doc(chatId);
+
+    chatRef.get().then((doc) => {
+      if (!doc.exists) {
+        chatRef.set({
+          participants: [currentUser.uid, activeFriend.id],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+    });
+
+    const unsub = chatRef
+      .collection('messages')
+      .orderBy('createdAt')
+      .onSnapshot((snap) => {
+        const msgs: Message[] = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            fromMe: data.from === currentUser.uid,
+            text: data.text,
+            selfDestructTime: data.selfDestructTime,
+            createdAt: data.createdAt?.toMillis(),
+          };
+        });
+
+        setConversations((p) => ({
+          ...p,
+          [activeFriend.id]: msgs,
+        }));
+      });
+
+    return () => unsub();
+  }, [activeFriend, currentUser]);
+
+  useEffect(() => {
     if (!currentUser) return;
 
     const fetchFriends = async () => {
@@ -191,34 +230,28 @@ export default function ChatContactsView() {
 
   const messages = activeFriend ? conversations[activeFriend.id] || [] : [];
 
-  const sendMessage = () => {
-    if (!messageInput.trim() || !activeFriend) return;
+  const sendMessage = async (selfDestructMs?: number) => {
+    if (!messageInput.trim() || !activeFriend || !currentUser) return;
 
-    const msg: Message = {
-      id: Date.now().toString(),
-      fromMe: true,
+    const chatId = [currentUser.uid, activeFriend.id].sort().join('_');
+    const chatRef = db.collection('privateChatsMessages').doc(chatId);
+
+    const chatDoc = await chatRef.get();
+    if (!chatDoc.exists) {
+      await chatRef.set({
+        participants: [currentUser.uid, activeFriend.id],
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+
+    await chatRef.collection('messages').add({
+      from: currentUser.uid,
       text: messageInput.trim(),
-      selfDestructTime,
-    };
-
-    setConversations((p) => ({
-      ...p,
-      [activeFriend.id]: [...(p[activeFriend.id] || []), msg],
-    }));
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      selfDestructTime: selfDestructMs,
+    });
 
     setMessageInput('');
-    setTyping(true);
-
-    setTimeout(() => {
-      setConversations((p) => ({
-        ...p,
-        [activeFriend.id]: [
-          ...(p[activeFriend.id] || []),
-          { id: (Date.now() + 1).toString(), fromMe: false, text: '…' },
-        ],
-      }));
-      setTyping(false);
-    }, 1200);
   };
 
   const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
@@ -289,7 +322,9 @@ export default function ChatContactsView() {
                       )}
                       conversations={conversations}
                       isRemoving={isRemoving}
-                      onSelectFriend={setActiveFriend}
+                      onSelectFriend={(f) => {
+                        setActiveFriend(f);
+                      }}
                       onSelectRemoveFriend={setFriendToRemove}
                     />
                   )}
