@@ -33,9 +33,11 @@ export function ChatInput({ value, onChange, onSend }: Props) {
           className={`
             h-12 w-12 rounded-xl flex items-center justify-center
             transition-colors
-            ${canSend
-              ? 'bg-neutral-100 text-neutral-900 cursor-pointer hover:bg-white'
-              : 'bg-neutral-700 text-neutral-500 cursor-not-allowed'}
+            ${
+              canSend
+                ? 'bg-neutral-100 text-neutral-900 cursor-pointer hover:bg-white'
+                : 'bg-neutral-700 text-neutral-500 cursor-not-allowed'
+            }
           `}
         >
           <Send size={16} />

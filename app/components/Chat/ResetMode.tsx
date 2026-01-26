@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { usePasswordReset } from './Refactored/hooks/usePasswordReset';
+import type { User } from 'firebase/auth';
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
@@ -71,51 +73,42 @@ export function FormButton({
 }
 
 type Props = {
-  password: string;
-  currentPassword: string;
-  confirmPassword: string;
-  error: string;
-  email?: string | null;
-  onPasswordChange: (v: string) => void;
-  onConfirmPasswordChange: (v: string) => void;
-  onCurrentPasswordChange: (v: string) => void;
+  user: User;
   onCancel: () => void;
-  onSave: () => void;
-  isLoading: boolean;
 };
 
-export default function ResetMode({
-  password,
-  confirmPassword,
-  error,
-  email,
-  currentPassword,
-  onCurrentPasswordChange,
-  onPasswordChange,
-  onConfirmPasswordChange,
-  onCancel,
-  onSave,
-  isLoading,
-}: Props) {
+export default function ResetMode({ user, onCancel }: Props) {
+  const {
+    password,
+    confirmPassword,
+    currentPassword,
+    error,
+    loading,
+    setPassword,
+    setConfirmPassword,
+    setCurrentPassword,
+    reset,
+  } = usePasswordReset(user);
+
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="p-5 flex flex-col gap-3 w-full">
       <div>Zmiana hasla</div>
       <FormInput
         type="password"
         value={currentPassword}
-        onChange={(e) => onCurrentPasswordChange(e.target.value)}
+        onChange={(e) => setCurrentPassword(e.target.value)}
         placeholder="Obecne hasło"
       />
       <FormInput
         type="password"
         value={password}
-        onChange={(e) => onPasswordChange(e.target.value)}
+        onChange={(e) => setPassword(e.target.value)}
         placeholder="Nowe hasło"
       />
       <FormInput
         type="password"
         value={confirmPassword}
-        onChange={(e) => onConfirmPasswordChange(e.target.value)}
+        onChange={(e) => setConfirmPassword(e.target.value)}
         placeholder="Powtórz hasło"
       />
       <div style={{ minHeight: 24 }}>
@@ -123,8 +116,8 @@ export default function ResetMode({
       </div>
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        <FormButton variant="primary" onClick={onSave}>
-          {isLoading ? 'Zapisywanie...' : 'Zapisz'}
+        <FormButton variant="primary" onClick={reset}>
+          {loading ? 'Zapisywanie...' : 'Zapisz'}
         </FormButton>
       </div>
     </div>

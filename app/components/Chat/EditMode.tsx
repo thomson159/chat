@@ -4,23 +4,13 @@ type Props = {
   nick: string;
   email?: string | null;
   emailVerified?: boolean;
-  phone?: string | null;
   onNickChange: (v: string) => void;
   onCancel: () => void;
-  onSave: () => void;
 };
 
-export default function EditMode({
-  nick,
-  email,
-  emailVerified,
-  phone,
-  onNickChange,
-  onCancel,
-  onSave,
-}: Props) {
+export default function EditMode({ nick, email, emailVerified, onNickChange, onCancel }: Props) {
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="p-5 flex flex-col gap-3 w-full">
       <div>Profil</div>
       <FormInput
         disabled

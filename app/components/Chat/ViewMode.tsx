@@ -45,7 +45,6 @@ export default function ViewMode({ nick, id, isAnonymous, onEdit, onReset, onLog
         <h2 className="text-lg font-semibold text-neutral-100">
           {!isAnonymous ? nick : nick || ''}
         </h2>
-        <span className="text-xs text-neutral-500">{id}</span>
         {isAnonymous && (
           <span className="text-xs text-red-500">
             Nie ma przypisanego email oraz hasla, po wylogowaniu nie zalogujesz sie ponownie.

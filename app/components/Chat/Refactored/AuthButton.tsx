@@ -13,6 +13,7 @@ export function AuthButton({ label, onClick, variant, loading = false }: AuthBut
       onClick={onClick}
       disabled={loading}
       className={`
+        w-full
         cursor-pointer
         relative h-11 w-full rounded-xl font-medium transition
         flex items-center justify-center

@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Message } from '../../../ChatContactsView';
+import type { Message } from '../ChatContactsView/types';
 
-export function useMessageTimers(
-  messages: Message[],
-  onExpire: (expiredIds: string[]) => void
-) {
+export function useMessageTimers(messages: Message[], onExpire: (expiredIds: string[]) => void) {
   const [timers, setTimers] = useState<Record<string, number>>({});
 
   useEffect(() => {

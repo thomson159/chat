@@ -3,10 +3,10 @@ import { useCallback, useState } from 'react';
 import { ChatHeader } from './ChatHeader';
 import { ChatMessages } from './ChatMessages';
 import { ChatInput } from './ChatInput';
-import type { Friend, Message } from '~/components/Chat/ChatContactsView';
-import { ConfirmDeleteMessageModal, ConfirmDeleteAllMessagesModal } from '~/components/Chat/Modal';
-import { useChatActions } from '../hooks/FIREBASE/useChatActions';
+import { useChatActions } from '../hooks/useChatActions';
 import { useMessageTimers } from '../hooks/useMessageTimers';
+import { ConfirmModal } from '../Modal';
+import type { Friend, Message } from '../ChatContactsView/types';
 
 type Props = {
   friend: Friend;
@@ -43,12 +43,7 @@ export default function ChatWindow({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
 
-  const { deleteMessage, deleteAllMessages } = useChatActions(
-    friend,
-    messages,
-    setMessages
-  );
-
+  const { deleteMessage, deleteAllMessages } = useChatActions(friend, messages, setMessages);
   const timers = useMessageTimers(messages, (expiredIds) => {
     setMessages(messages.filter((m) => !expiredIds.includes(m.id)));
   });
@@ -101,26 +96,32 @@ export default function ChatWindow({
         {typing && <div className="text-xs text-neutral-500">…</div>}
         <div ref={scrollRef} />
       </div>
-      <ChatInput
-        value={messageInput}
-        onChange={setMessageInput}
-        onSend={handleSendMessage}
-      />
+      <ChatInput value={messageInput} onChange={setMessageInput} onSend={handleSendMessage} />
       <AnimatePresence>
         {messageToDelete && (
-          <ConfirmDeleteMessageModal
+          <ConfirmModal
             onClose={() => setMessageToDelete(null)}
             onConfirm={confirmDeleteMessage}
             isLoading={isDeleting}
+            title={'Usun wiadomość'}
+            message={'Jestes pewny?'}
+            primaryButtonText={'Usun'}
+            secondaryButtonText={'Anuluj'}
+            primaryButtonTextLoading={'Usuwanie'}
           />
         )}
       </AnimatePresence>
       <AnimatePresence>
         {confirmDeleteAll && (
-          <ConfirmDeleteAllMessagesModal
+          <ConfirmModal
             onClose={() => setConfirmDeleteAll(false)}
             onConfirm={confirmDeleteAllMessages}
             isLoading={isDeletingAll}
+            title={'Usun wszystkie'}
+            message={'Jestes pewny?'}
+            primaryButtonText={'Usun'}
+            secondaryButtonText={'Anuluj'}
+            primaryButtonTextLoading={'Usuwanie'}
           />
         )}
       </AnimatePresence>

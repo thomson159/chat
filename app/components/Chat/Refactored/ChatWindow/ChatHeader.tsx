@@ -1,6 +1,6 @@
 import { ArrowLeft, User, Clock, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import type { Friend } from '../../../ChatContactsView';
+import type { Friend } from '../ChatContactsView/types';
 
 type Props = {
   friend: Friend;
@@ -10,13 +10,7 @@ type Props = {
   onDeleteAll: () => void;
 };
 
-export function ChatHeader({
-  friend,
-  timerLabel,
-  onBack,
-  onTimerClick,
-  onDeleteAll,
-}: Props) {
+export function ChatHeader({ friend, timerLabel, onBack, onTimerClick, onDeleteAll }: Props) {
   return (
     <div className="p-4 border-b border-neutral-800 flex items-center gap-3 bg-neutral-900">
       <motion.button
@@ -31,7 +25,6 @@ export function ChatHeader({
       </div>
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium truncate">{friend.nick}</span>
-        <span style={{ fontSize: 8 }} className="text-neutral-400 break-words lowercase">{friend.id}</span>
       </div>
       <motion.button
         onClick={onTimerClick}
@@ -42,6 +35,7 @@ export function ChatHeader({
         {timerLabel}
       </motion.button>
       <motion.button
+        // disabled={}
         onClick={onDeleteAll}
         whileTap={{ scale: 0.9 }}
         className="cursor-pointer p-2 rounded-full flex items-center justify-center transition-colors hover:bg-neutral-800"

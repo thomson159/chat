@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNotificationStore } from './useNotificationStore';
+import { useNotificationStore } from './hooks/useNotificationStore';
 
 export default function Notifications() {
   const { notifications, removeNotification } = useNotificationStore();
