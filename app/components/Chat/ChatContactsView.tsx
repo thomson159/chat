@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { getAuth, onAuthStateChanged, type User } from 'firebase/auth';
 import UserProfile from './UserProfile';
-import ChatWindow from './ChatWindow';
+import ChatWindow from './Refactored/ChatWindow/components/ChatWindow';
 import { RemoveFriendModal } from './Modal';
 import { FriendList } from './FriendList';
 import { HeaderActions } from './HeaderActions';
