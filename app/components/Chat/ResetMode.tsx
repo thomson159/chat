@@ -1,12 +1,14 @@
-import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { usePasswordReset } from './hooks/usePasswordReset';
+import type { User } from 'firebase/auth';
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
 export const MAX_LENGTH = 20;
 
 export function FormInput({ type, className, onChange, ...props }: InputProps) {
-  const isPassword = type === "password";
+  const isPassword = type === 'password';
   const [visible, setVisible] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,7 +20,7 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
     <div className="relative w-full">
       <input
         {...props}
-        type={isPassword && visible ? "text" : type}
+        type={isPassword && visible ? 'text' : type}
         maxLength={MAX_LENGTH}
         onChange={handleChange}
         className={`
@@ -26,8 +28,8 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
           bg-neutral-800 text-neutral-100
           placeholder:text-neutral-500
           disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed
-          ${isPassword ? "pr-10" : ""}
-          ${className || ""}
+          ${isPassword ? 'pr-10' : ''}
+          ${className || ''}
         `}
       />
       {isPassword && (
@@ -44,78 +46,69 @@ export function FormInput({ type, className, onChange, ...props }: InputProps) {
 }
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary";
+  variant?: 'primary' | 'secondary';
 };
 
 export function FormButton({
-  variant = "secondary",
+  variant = 'secondary',
   className,
   disabled,
   ...props
 }: ButtonProps & { disabled?: boolean }) {
-  const base = "px-3 py-1 rounded-xl text-sm transition";
-  const cursorClass = disabled ? "cursor-not-allowed" : "cursor-pointer";
+  const base = 'px-3 py-1 rounded-xl text-sm transition';
+  const cursorClass = disabled ? 'cursor-not-allowed' : 'cursor-pointer';
 
   const variants = {
-    secondary: "bg-neutral-800 text-neutral-100 hover:bg-neutral-700",
-    primary: "bg-neutral-100 text-neutral-900 hover:bg-white",
+    secondary: 'bg-neutral-800 text-neutral-100 hover:bg-neutral-700',
+    primary: 'bg-neutral-100 text-neutral-900 hover:bg-white',
   };
 
   return (
     <button
       {...props}
       disabled={disabled}
-      className={`${base} ${cursorClass} ${variants[variant]} ${className || ""}`}
+      className={`${base} ${cursorClass} ${variants[variant]} ${className || ''}`}
     />
   );
 }
 
 type Props = {
-  password: string;
-  currentPassword: string;
-  confirmPassword: string;
-  error: string;
-  email?: string | null;
-  onPasswordChange: (v: string) => void;
-  onConfirmPasswordChange: (v: string) => void;
-  onCurrentPasswordChange: (v: string) => void;
+  user: User;
   onCancel: () => void;
-  onSave: () => void;
-  isLoading: boolean;
 };
 
-export default function ResetMode({
-  password,
-  confirmPassword,
-  error,
-  email,
-  currentPassword,
-  onCurrentPasswordChange,
-  onPasswordChange,
-  onConfirmPasswordChange,
-  onCancel,
-  onSave,
-  isLoading
-}: Props) {
+export default function ResetMode({ user, onCancel }: Props) {
+  const {
+    password,
+    confirmPassword,
+    currentPassword,
+    error,
+    loading,
+    setPassword,
+    setConfirmPassword,
+    setCurrentPassword,
+    reset,
+  } = usePasswordReset(user);
+
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="p-5 flex flex-col gap-3 w-full">
       <div>Zmiana hasla</div>
       <FormInput
         type="password"
         value={currentPassword}
-        onChange={(e) => onCurrentPasswordChange(e.target.value)}
+        onChange={(e) => setCurrentPassword(e.target.value)}
         placeholder="Obecne hasło"
       />
       <FormInput
         type="password"
         value={password}
-        onChange={(e) => onPasswordChange(e.target.value)}
+        onChange={(e) => setPassword(e.target.value)}
         placeholder="Nowe hasło"
       />
       <FormInput
         type="password"
         value={confirmPassword}
-        onChange={(e) => onConfirmPasswordChange(e.target.value)}
+        onChange={(e) => setConfirmPassword(e.target.value)}
         placeholder="Powtórz hasło"
       />
       <div style={{ minHeight: 24 }}>
@@ -123,8 +116,8 @@ export default function ResetMode({
       </div>
       <div className="flex justify-end gap-3">
         <FormButton onClick={onCancel}>Anuluj</FormButton>
-        <FormButton variant="primary" onClick={onSave}>
-          {isLoading ? 'Zapisywanie...' : 'Zapisz'}
+        <FormButton variant="primary" onClick={reset}>
+          {loading ? 'Zapisywanie...' : 'Zapisz'}
         </FormButton>
       </div>
     </div>

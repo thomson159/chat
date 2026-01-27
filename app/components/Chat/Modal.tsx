@@ -1,142 +1,80 @@
-import type { Friend } from './ChatContactsView';
 import { motion } from 'framer-motion';
 
-export function AddFriendModal({
-  isOpen,
-  onClose,
-  onAdd,
-  newNick,
-  setNewNick,
-}: {
-  isOpen: boolean;
+interface ConfirmModalProps {
+  title: string;
+  message: string;
+  primaryButtonText: string;
+  primaryButtonTextLoading: string;
+  secondaryButtonText: string;
   onClose: () => void;
-  onAdd: () => void;
-  newNick: string;
-  setNewNick: (val: string) => void;
-}) {
-  if (!isOpen) return null;
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 flex items-center justify-center"
-    >
-      <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-neutral-900 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
-      >
-        <h2 className="text-base font-semibold mb-4">Dodaj znajomego</h2>
-        <input
-          value={newNick}
-          onChange={(e) => setNewNick(e.target.value)}
-          placeholder="Nick użytkownika"
-          className="w-full mb-4 bg-neutral-800 rounded-xl px-4 py-3 text-sm outline-none placeholder:text-neutral-500"
-        />
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
-          >
-            Anuluj
-          </button>
-          <button
-            onClick={onAdd}
-            className="cursor-pointer px-4 py-2 text-sm rounded-xl bg-neutral-100 text-neutral-900 font-medium hover:bg-white transition"
-          >
-            Dodaj
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-export function RemoveFriendModal({
-  friend,
-  onClose,
-  onRemove,
-}: {
-  friend: Friend | null;
-  onClose: () => void;
-  onRemove: () => void;
-}) {
-  if (!friend) return null;
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 flex items-center justify-center"
-    >
-      <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-neutral-900 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
-      >
-        <h2 className="text-base font-semibold mb-4">Usuń znajomego</h2>
-        <p className="text-sm text-neutral-300 mb-4">Czy na pewno chcesz usunąć {friend.nick}?</p>
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
-          >
-            Anuluj
-          </button>
-          <button
-            onClick={onRemove}
-            className="cursor-pointer px-4 py-2 text-sm rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition"
-          >
-            Usuń
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-export function LogoutConfirmModal({
-  isOpen,
-  onCancel,
-  onConfirm,
-}: {
-  isOpen: boolean;
-  onCancel: () => void;
   onConfirm: () => void;
-}) {
-  if (!isOpen) return null;
+  isLoading?: boolean;
+}
 
+const backdropVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
+const modalVariants = {
+  hidden: { scale: 0.95, opacity: 0 },
+  visible: { scale: 1, opacity: 1 },
+  exit: { scale: 0.95, opacity: 0 },
+};
+
+export function ConfirmModal({
+  title,
+  message,
+  primaryButtonText,
+  primaryButtonTextLoading,
+  secondaryButtonText,
+  onClose,
+  onConfirm,
+  isLoading = false,
+}: ConfirmModalProps) {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+      variants={backdropVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      aria-describedby="confirm-modal-description"
     >
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-neutral-900 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+        variants={modalVariants}
+        className="w-full max-w-sm rounded-2xl bg-neutral-900 p-6 shadow-2xl"
       >
-        <h2 className="text-base font-semibold mb-2">Wylogować się?</h2>
-        <p className="text-sm text-neutral-400 mb-6">Czy na pewno chcesz się wylogować z konta?</p>
-
+        <h2 id="confirm-modal-title" className="mb-4 text-base font-semibold text-neutral-100">
+          {title}
+        </h2>
+        <p id="confirm-modal-description" className="mb-6 text-sm text-neutral-300">
+          {message}
+        </p>
         <div className="flex justify-end gap-3">
           <button
-            onClick={onCancel}
-            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 hover:text-neutral-200 transition"
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            className="cursor-pointer px-4 py-2 text-sm text-neutral-400 transition hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Anuluj
+            {secondaryButtonText}
           </button>
           <button
+            type="button"
             onClick={onConfirm}
-            className="cursor-pointer px-4 py-2 text-sm rounded-xl bg-red-600 text-neutral-100 font-medium hover:bg-red-500 transition"
-          >
-            Wyloguj
+            disabled={isLoading}
+            className="
+              rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition
+              enabled:cursor-pointer
+              hover:bg-red-700
+              disabled:cursor-not-allowed disabled:opacity-50
+            ">
+            {isLoading ? `${primaryButtonTextLoading}...` : primaryButtonText}
           </button>
         </div>
       </motion.div>

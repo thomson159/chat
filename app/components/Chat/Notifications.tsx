@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useNotificationStore } from './useNotificationStore';
+import { useNotificationStore } from './hooks/useNotificationStore';
 
 export default function Notifications() {
   const { notifications, removeNotification } = useNotificationStore();
@@ -13,12 +13,13 @@ export default function Notifications() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 50 }}
-            className={`px-4 py-2 rounded shadow-lg text-white ${n.type === 'success'
-              ? 'bg-green-500'
-              : n.type === 'error'
-                ? 'bg-red-500'
-                : 'bg-gray-700'
-              }`}
+            className={`px-4 py-2 rounded shadow-lg text-white ${
+              n.type === 'success'
+                ? 'bg-green-500'
+                : n.type === 'error'
+                  ? 'bg-red-500'
+                  : 'bg-gray-700'
+            }`}
             onClick={() => removeNotification(n.id)}
           >
             {n.message}
