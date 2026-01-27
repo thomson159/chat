@@ -13,9 +13,9 @@ export default function EditMode({ nick, email, emailVerified, onNickChange, onC
   return (
     <div className="p-5 flex flex-col gap-3 w-full">
       <div>Profile</div>
-      <div className="mb-4 flex items-start gap-2 text-sm text-neutral-300">
+      <div className="flex items-start gap-2 text-sm text-neutral-300">
         <Info size={14} className="mt-0.5 shrink-0 text-yellow-400" />
-        <p className="mb-2 text-sm text-neutral-300">
+        <p className="text-sm text-neutral-300">
           Display Name is public.<br />
           Email remains hidden.
         </p>

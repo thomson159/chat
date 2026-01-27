@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { User, Edit2, LogOut, MoreVertical } from 'lucide-react';
+import { User, Edit2, LogOut, MoreVertical, Bell } from 'lucide-react';
 
 type Props = {
   nick: string;
   id?: string;
   isAnonymous?: boolean;
+  notificationsCount?: number;
+  onNotificationsClick: () => void;
   onEdit: () => void;
   onReset: () => void;
   onLogout: () => void;
@@ -22,7 +24,14 @@ const menuVariants: Variants = {
   exit: { opacity: 0, scale: 0.95, y: -4 },
 };
 
-export default function ViewMode({ nick, isAnonymous, onEdit, onLogout }: Props) {
+export default function ViewMode({
+  nick,
+  isAnonymous,
+  notificationsCount = 0,
+  onNotificationsClick,
+  onEdit,
+  onLogout,
+}: Props) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +60,18 @@ export default function ViewMode({ nick, isAnonymous, onEdit, onLogout }: Props)
           </span>
         )}
       </div>
-      <div className="ml-auto relative" ref={menuRef}>
+      <div className="ml-auto flex items-center gap-2 relative" ref={menuRef}>
+        <button
+          onClick={onNotificationsClick}
+          className="cursor-pointer w-10 h-10 rounded-full bg-neutral-800 hover:bg-neutral-700 flex items-center justify-center transition relative"
+        >
+          <Bell size={18} />
+          {notificationsCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] leading-4 text-center text-white">
+              {notificationsCount}
+            </span>
+          )}
+        </button>
         <button
           onClick={() => setOpen((prev) => !prev)}
           className="cursor-pointer w-10 h-10 rounded-full bg-neutral-800 hover:bg-neutral-700 flex items-center justify-center transition"
@@ -69,7 +89,7 @@ export default function ViewMode({ nick, isAnonymous, onEdit, onLogout }: Props)
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="absolute right-0 mt-2 w-44 rounded-xl bg-neutral-900 border border-neutral-700 shadow-lg overflow-hidden z-50 origin-top-right"
+              className="absolute right-0 mt-34 w-30 rounded-xl bg-neutral-900 border border-neutral-700 shadow-lg overflow-hidden z-50 origin-top-right"
             >
               <MenuItem
                 icon={<Edit2 size={14} />}
@@ -110,7 +130,9 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${danger ? 'text-red-500 hover:bg-red-500/10' : 'text-neutral-200 hover:bg-neutral-800'
+      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${danger
+        ? 'text-red-500 hover:bg-red-500/10'
+        : 'text-neutral-200 hover:bg-neutral-800'
         }`}
     >
       {icon}

@@ -15,8 +15,9 @@ import ViewMode from '../ViewMode';
 import { useAuth } from '../hooks/useAuth';
 import { useChat } from '../hooks/useChat';
 import { useFriends } from '../hooks/useFriends';
+import NotificationsCenterView from '../NotificationsCenterView';
 
-type View = 'friends' | 'chat' | 'edit' | 'reset';
+type View = 'friends' | 'chat' | 'edit' | 'reset' | 'notifications';
 
 export default function ChatContactsView() {
   const { currentUser, authLoading } = useAuth();
@@ -98,6 +99,8 @@ export default function ChatContactsView() {
         onEdit={() => setView('edit')}
         onReset={() => setView('reset')}
         onLogout={() => setIsLoggingOut(true)}
+        onNotificationsClick={() => setView('notifications')}
+        notificationsCount={1}
       />
     </div>
   );
@@ -116,6 +119,9 @@ export default function ChatContactsView() {
           ))}
         {user && (
           <AnimatePresence mode="wait">
+            {view === 'notifications' && (
+              <NotificationsCenterView onBack={() => setView('friends')} />
+            )}
             {view === 'friends' && (
               <FriendsListView
                 friends={friends}

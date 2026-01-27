@@ -55,7 +55,7 @@ export function ConfirmModal({
         </h2>
         <div className="mb-4 flex items-start gap-2 text-sm text-neutral-300">
           <Info size={14} className="mt-0.5 shrink-0 text-yellow-400" />
-          <p id="confirm-modal-description" className="mb-6 text-sm text-neutral-300">
+          <p id="confirm-modal-description" className="mb-2 text-sm text-neutral-300">
             {message}
           </p>
         </div>
