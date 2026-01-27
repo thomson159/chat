@@ -22,8 +22,8 @@ type Props = {
 
 const TIMER_OPTIONS = [
   { label: '5s', value: 5_000 },
-  { label: '10 min', value: 10 * 60_000 },
-  { label: '1 dzień', value: 24 * 60 * 60_000 },
+  { label: '10m', value: 10 * 60_000 },
+  { label: '1d', value: 24 * 60 * 60_000 },
 ];
 
 export default function ChatWindow({
@@ -103,11 +103,11 @@ export default function ChatWindow({
             onClose={() => setMessageToDelete(null)}
             onConfirm={confirmDeleteMessage}
             isLoading={isDeleting}
-            title={'Usun wiadomość'}
-            message={'Jestes pewny?'}
-            primaryButtonText={'Usun'}
-            secondaryButtonText={'Anuluj'}
-            primaryButtonTextLoading={'Usuwanie'}
+            title={'Are you sure you want to delete this?'}
+            message={'This message will be permanently deleted from both users.'}
+            primaryButtonText={'Yes, delete'}
+            secondaryButtonText={'Cancel'}
+            primaryButtonTextLoading={'Deleting'}
           />
         )}
       </AnimatePresence>
@@ -117,11 +117,11 @@ export default function ChatWindow({
             onClose={() => setConfirmDeleteAll(false)}
             onConfirm={confirmDeleteAllMessages}
             isLoading={isDeletingAll}
-            title={'Usun wszystkie'}
-            message={'Jestes pewny?'}
-            primaryButtonText={'Usun'}
-            secondaryButtonText={'Anuluj'}
-            primaryButtonTextLoading={'Usuwanie'}
+            title={'Are you sure you want to delete all items?'}
+            message={'This action will permanently delete all messages from both users.'}
+            primaryButtonText={'Yes, delete all'}
+            secondaryButtonText={'Cancel'}
+            primaryButtonTextLoading={'Deleting'}
           />
         )}
       </AnimatePresence>

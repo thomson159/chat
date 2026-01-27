@@ -16,7 +16,7 @@ export function FriendList({
   onSelectRemoveFriend,
 }: FriendListProps) {
   if (friends.length === 0) {
-    return <div className="text-center text-neutral-500 text-sm py-10">Brak wyników</div>;
+    return <div className="text-center text-neutral-500 text-sm py-10">No matching users</div>;
   }
 
   return (

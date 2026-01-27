@@ -15,8 +15,9 @@ import ViewMode from '../ViewMode';
 import { useAuth } from '../hooks/useAuth';
 import { useChat } from '../hooks/useChat';
 import { useFriends } from '../hooks/useFriends';
+import NotificationsCenterView from '../NotificationsCenterView';
 
-type View = 'friends' | 'chat' | 'edit' | 'reset';
+type View = 'friends' | 'chat' | 'edit' | 'reset' | 'notifications';
 
 export default function ChatContactsView() {
   const { currentUser, authLoading } = useAuth();
@@ -98,6 +99,8 @@ export default function ChatContactsView() {
         onEdit={() => setView('edit')}
         onReset={() => setView('reset')}
         onLogout={() => setIsLoggingOut(true)}
+        onNotificationsClick={() => setView('notifications')}
+        notificationsCount={1}
       />
     </div>
   );
@@ -116,6 +119,9 @@ export default function ChatContactsView() {
           ))}
         {user && (
           <AnimatePresence mode="wait">
+            {view === 'notifications' && (
+              <NotificationsCenterView onBack={() => setView('friends')} />
+            )}
             {view === 'friends' && (
               <FriendsListView
                 friends={friends}
@@ -178,11 +184,11 @@ export default function ChatContactsView() {
       <AnimatePresence>
         {friendToRemove && (
           <ConfirmModal
-            title="Remove friend"
-            message="Na pewno?"
+            title={`Are you sure you want to remove ${friendToRemove.nick} ?`}
+            message="Removing a friend won’t delete messages. The other user still has access, and you’ll regain access if you add them again."
             primaryButtonText="Remove"
             primaryButtonTextLoading="Removing..."
-            secondaryButtonText="Anuluj"
+            secondaryButtonText="Cancel"
             onClose={() => setFriendToRemove(null)}
             onConfirm={handleRemoveFriend}
             isLoading={removeFriendLoading}
@@ -192,11 +198,11 @@ export default function ChatContactsView() {
       <AnimatePresence>
         {isLoggingOut && (
           <ConfirmModal
-            title="Wylogowanie"
-            message="Na pewno chcesz się wylogować?"
-            primaryButtonText="Wyloguj"
-            primaryButtonTextLoading="Wylogowywanie..."
-            secondaryButtonText="Anuluj"
+            title="Are you sure you want to log out?"
+            message="Logging out will end your current session."
+            primaryButtonText="Log Out"
+            primaryButtonTextLoading="..."
+            secondaryButtonText="Cancel"
             onClose={() => setIsLoggingOut(false)}
             onConfirm={handleLogout}
             isLoading={logoutLoading}

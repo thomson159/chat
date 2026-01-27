@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
-import { Search, User } from 'lucide-react';
+import { Search, User, Info } from 'lucide-react';
 import { MAX_LENGTH } from './ResetMode';
 
 type PublicUser = {
@@ -86,11 +86,14 @@ export function AddFriendModal({
         exit={{ scale: 0.96, opacity: 0 }}
         className="w-full max-w-sm rounded-2xl bg-neutral-900 p-6 shadow-2xl"
       >
-        <h2 className="mb-4 text-base font-semibold text-neutral-200">
-          Dodaj znajomego
+        <h2 className="mb-4 text-base font-semibold text-neutral-100">
+          Add a friend
         </h2>
-        <div className='mb-2 text-sm'>
-          Nazwy moga sie powtarzac i byc takie same dla wielu userow
+        <div className="mb-4 flex items-start gap-2 text-sm text-neutral-300">
+          <Info size={14} className="mt-0.5 shrink-0 text-yellow-400" />
+          <span>
+            Names can be repeated and may be the same for multiple users. Letter case matters, so please enter the exact username.
+          </span>
         </div>
         <div className="mb-4">
           <div className="flex items-center gap-2 rounded-xl bg-neutral-800 px-3 py-2">
@@ -99,7 +102,7 @@ export function AddFriendModal({
               maxLength={MAX_LENGTH}
               value={newNick}
               onChange={(e) => setNewNick(e.target.value)}
-              placeholder="Szukaj użytkownika..."
+              placeholder="Search"
               className="flex-1 bg-transparent text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
             />
           </div>
@@ -131,15 +134,18 @@ export function AddFriendModal({
             </ul>
           )}
           {users.length === 0 && newNick.trim() && (
-            <p className="text-neutral-500">Brak pasujących użytkowników</p>
+            <p className="text-neutral-500">No matching users</p>
           )}
+        </div>
+        <div className='mb-4 text-sm text-neutral-300'>
+          An invitation will be sent after adding.
         </div>
         <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
             className="cursor-pointer px-4 py-2 text-sm text-neutral-400 transition hover:text-neutral-200"
           >
-            Anuluj
+            Cancel
           </button>
           <button
             disabled={!selectedUser || adding}
@@ -149,7 +155,17 @@ export function AddFriendModal({
             }
             className="cursor-pointer rounded-xl bg-neutral-100 px-4 py-2 text-sm text-neutral-900 transition disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {adding ? "Dodaje..." : "Dodaj"}
+            {adding ? (
+              <div className="flex items-center justify-center">
+                <motion.span
+                  className="h-5 w-5 rounded-full border-2 border-neutral-900 border-t-transparent"
+                  animate={{ rotate: 360 }}
+                  transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}
+                />
+              </div>
+            ) : (
+              'Add to contacts'
+            )}
           </button>
         </div>
       </motion.div>

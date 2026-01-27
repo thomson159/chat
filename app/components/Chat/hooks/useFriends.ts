@@ -54,7 +54,7 @@ export function useFriends(currentUser: User | null) {
       } catch (error) {
         console.error('Fetch friends error:', error);
         addNotification({
-          message: 'Nie udało się pobrać listy znajomych',
+          message: 'Fetch friends error',
           type: 'error',
           duration: 3000,
         });
@@ -76,7 +76,7 @@ export function useFriends(currentUser: User | null) {
 
     if (friends.some((f) => f.id === uid)) {
       addNotification({
-        message: 'Ten użytkownik jest już w Twojej liście znajomych.',
+        message: 'This user is already on your friends list',
         type: 'info',
         duration: 3000,
       });
@@ -100,12 +100,12 @@ export function useFriends(currentUser: User | null) {
           { merge: true },
         );
       addNotification({
-        message: 'Dodano znajomego!',
+        message: 'Friend added',
         type: 'success',
         duration: 3000,
       });
     } catch (error) {
-      console.error('Add friend error:', error);
+      console.error('Friend added error:', error);
       setFriends((p) => p.filter((f) => f.id !== uid));
       setConversations((p) => {
         const c = { ...p };
@@ -113,7 +113,7 @@ export function useFriends(currentUser: User | null) {
         return c;
       });
       addNotification({
-        message: 'Nie udało się dodać znajomego',
+        message: 'Friend added error',
         type: 'error',
         duration: 3000,
       });
@@ -146,16 +146,16 @@ export function useFriends(currentUser: User | null) {
           }),
         });
       addNotification({
-        message: 'Znajomy został usunięty!',
+        message: 'Friend has been deleted',
         type: 'success',
         duration: 3000,
       });
     } catch (error) {
-      console.error('Remove friend error:', error);
+      console.error('Friend has been deleted error:', error);
       setFriends(prevFriends);
       setConversations(prevConversations);
       addNotification({
-        message: 'Nie udało się usunąć znajomego',
+        message: 'Friend has been deleted error',
         type: 'error',
         duration: 3000,
       });

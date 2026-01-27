@@ -55,12 +55,15 @@ export function FormButton({
   disabled,
   ...props
 }: ButtonProps & { disabled?: boolean }) {
-  const base = 'px-3 py-1 rounded-xl text-sm transition';
+  const base =
+    'px-3 py-1 rounded-xl text-sm transition-all duration-150 ease-out';
   const cursorClass = disabled ? 'cursor-not-allowed' : 'cursor-pointer';
 
   const variants = {
-    secondary: 'bg-neutral-800 text-neutral-100 hover:bg-neutral-700',
-    primary: 'bg-neutral-100 text-neutral-900 hover:bg-white',
+    secondary:
+      'bg-neutral-800 text-neutral-100 hover:bg-neutral-700',
+    primary:
+      'bg-neutral-100 text-neutral-900 hover:bg-white hover:scale-105 active:scale-95 shadow-sm hover:shadow-md',
   };
 
   return (
@@ -115,7 +118,7 @@ export default function ResetMode({ user, onCancel }: Props) {
         {error && <span className="text-xs text-red-500">{error}</span>}
       </div>
       <div className="flex justify-end gap-3">
-        <FormButton onClick={onCancel}>Anuluj</FormButton>
+        <FormButton onClick={onCancel}>Cancel</FormButton>
         <FormButton variant="primary" onClick={reset}>
           {loading ? 'Zapisywanie...' : 'Zapisz'}
         </FormButton>

@@ -33,7 +33,6 @@ export default function GuestActions() {
       if (result.user?.uid) {
         await setPublicUser(result.user.uid, 'Anonymous');
       }
-      console.log('Anonymous sign-in result:', result);
     } catch {
       handleAuthError('An error occurred during anonymous sign-in.');
     } finally {
@@ -99,12 +98,12 @@ export default function GuestActions() {
         {activeTab === 'register' && (
           <motion.div key="register" {...motionProps}>
             <motion.div key="register" {...motionProps}>
-              <AuthButton
+              {/* <AuthButton
                 label="Sign in Anonymously"
                 onClick={signInAnonymous}
                 variant="light"
                 loading={isLoading}
-              />
+              /> */}
               <AuthButton
                 label="Sign in with Google"
                 onClick={signInWithGoogle}

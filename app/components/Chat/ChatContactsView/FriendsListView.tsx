@@ -36,7 +36,7 @@ export default function FriendsListView({
       exit={{ opacity: 0 }}
     >
       <div className="p-5 border-b border-neutral-800 flex justify-between">
-        <h1 className="text-lg font-semibold">Znajomi</h1>
+        <h1 className="text-lg font-semibold">Friends</h1>
         <HeaderActions
           onAdd={() => setIsAdding(true)}
           isRemoving={isRemoving}
@@ -50,7 +50,7 @@ export default function FriendsListView({
             maxLength={MAX_LENGTH}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Szukaj znajomego"
+            placeholder="Search"
             className="bg-transparent outline-none text-sm flex-1"
           />
         </div>
