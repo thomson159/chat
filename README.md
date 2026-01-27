@@ -1,3 +1,23 @@
+## TODO MAIN GOAL!!!!
+
+- [ ] Sprawdzenie reguł dołączania do czatu
+  - Aktualnie występuje problem z użytkownikiem anonimowym
+
+- [ ] Sprawdzenie reguł wysyłania wiadomości
+  - Aktualnie występuje problem z użytkownikiem anonimowym
+
+- [ ] Zablokowanie możliwości dodania samego siebie do znajomych
+
+- [ ] Zasady dotyczące usuwania kontaktu / wiadomości
+  - Czy usunięcie kontaktu powinno automatycznie usuwać historię wiadomości?
+  - Czy po usunięciu kontaktu osoba nadal może wysyłać wiadomości?
+  - Należy przemyśleć UX i prywatność użytkowników oraz konsekwencje dla bazy danych
+
+- [ ] Powiadomienia / zaproszenia do znajomych
+  - Powiadomienie użytkownika, gdy ktoś wysyła zaproszenie do znajomych
+  - Mechanizm akceptacji / odrzucenia zaproszenia
+  - Możliwość wyświetlenia historii zaproszeń i powiadomień
+
 ## ⚠️ Node.js First-run “Pre-transform” Notice
 
 As of **08.01.2026**, in larger projects using React Router v7 (`react-router`) + Vite, the first run of the dev server (`npm run dev`) may produce temporary errors like:
@@ -19,8 +39,6 @@ Solution:
 
 A modern, production-ready template for building full-stack React applications using React Router.
 
-![Opis obrazka](./lighthouse.png)
-
 ## Main Features
 
 - 🚀 Server-side rendering
@@ -30,25 +48,6 @@ A modern, production-ready template for building full-stack React applications u
 - 🔒 TypeScript by default
 - 🎉 TailwindCSS for styling
 - 📖 [React Router docs](https://reactrouter.com/)
-
-## Routes
-
-- `/` (**Home**)  
-  Displays **table only**.  
-  Shares data with `/charts`.
-  
-  With filters `/?channelName=p&minDate=2024-09-01&maxDate=2024-09-29`
-
-- `/charts` (**Charts**)  
-  Displays **charts only**.  
-  Shares data with `/`.
-  
-  With filters `/charts?channelName=p&minDate=2024-09-01&maxDate=2024-09-29`
-
-- `/all` (**Table + Charts**)  
-  Displays **table and charts together**.  
-  Independent route — **does not share data** with other routes.  
-  Loads its **own JSON data source**.
 
 ## Getting Started
 
