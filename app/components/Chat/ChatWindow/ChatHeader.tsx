@@ -38,7 +38,7 @@ export function ChatHeader({ friend, timerLabel, onBack, onTimerClick, onDeleteA
         // disabled={}
         onClick={onDeleteAll}
         whileTap={{ scale: 0.9 }}
-        className="cursor-pointer p-2 rounded-full flex items-center justify-center transition-colors hover:bg-neutral-800"
+        className="cursor-pointer ml-auto p-2 rounded-full flex items-center justify-center transition-colors hover:bg-neutral-800"
       >
         <Trash2 size={16} />
       </motion.button>

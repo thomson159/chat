@@ -178,7 +178,7 @@ export default function ChatContactsView() {
       <AnimatePresence>
         {friendToRemove && (
           <ConfirmModal
-            title="Are you sure you want to remove this friend?"
+            title={`Are you sure you want to remove ${friendToRemove.nick} ?`}
             message="Removing a friend won’t delete messages. The other user still has access, and you’ll regain access if you add them again."
             primaryButtonText="Remove"
             primaryButtonTextLoading="Removing..."

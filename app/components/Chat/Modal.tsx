@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Info } from 'lucide-react';
 
 interface ConfirmModalProps {
   title: string;
@@ -52,9 +53,12 @@ export function ConfirmModal({
         <h2 id="confirm-modal-title" className="mb-4 text-base font-semibold text-neutral-100">
           {title}
         </h2>
-        <p id="confirm-modal-description" className="mb-6 text-sm text-neutral-300">
-          {message}
-        </p>
+        <div className="mb-4 flex items-start gap-2 text-sm text-neutral-300">
+          <Info size={14} className="mt-0.5 shrink-0 text-yellow-400" />
+          <p id="confirm-modal-description" className="mb-6 text-sm text-neutral-300">
+            {message}
+          </p>
+        </div>
         <div className="flex justify-end gap-3">
           <button
             type="button"
@@ -74,7 +78,13 @@ export function ConfirmModal({
               hover:bg-red-700
               disabled:cursor-not-allowed disabled:opacity-50
             ">
-            {isLoading ? `${primaryButtonTextLoading}...` : primaryButtonText}
+            {isLoading ? <div className="flex justify-center items-center">
+              <motion.span
+                className="h-5 w-5 rounded-full border-2 border-white border-t-transparent"
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}
+              />
+            </div> : primaryButtonText}
           </button>
         </div>
       </motion.div>
