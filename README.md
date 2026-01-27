@@ -8,15 +8,9 @@
 
 - [ ] Zablokowanie możliwości dodania samego siebie do znajomych
 
-- [ ] Zasady dotyczące usuwania kontaktu / wiadomości  
-  - Czy usunięcie kontaktu powinno automatycznie usuwać historię wiadomości?  
-  - Czy po usunięciu kontaktu osoba nadal może wysyłać wiadomości?  
-  - Należy przemyśleć UX i prywatność użytkowników oraz konsekwencje dla bazy danych
-
 - [ ] Powiadomienia / zaproszenia do znajomych  
   - Powiadomienie użytkownika, gdy ktoś wysyła zaproszenie do znajomych  
   - Mechanizm akceptacji / odrzucenia zaproszenia  
-  - Możliwość wyświetlenia historii zaproszeń i powiadomień
 
 - [ ] Sprawdzenie wszystkich reguł w bazie dla wszystkich endpointów  
   - Wypisać szczegółowy opis reguł w dokumentacji (docs)
