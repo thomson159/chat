@@ -68,8 +68,12 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
+            className="
+              rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition
+              enabled:cursor-pointer
+              hover:bg-red-700
+              disabled:cursor-not-allowed disabled:opacity-50
+            ">
             {isLoading ? `${primaryButtonTextLoading}...` : primaryButtonText}
           </button>
         </div>

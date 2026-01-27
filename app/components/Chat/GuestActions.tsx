@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import 'firebase/compat/auth';
-import { AuthButton } from './Refactored/AuthButton';
-import { useNotificationStore } from './Refactored/hooks/useNotificationStore';
+import { AuthButton } from './AuthButton';
+import { useNotificationStore } from './hooks/useNotificationStore';
 
 type Tab = 'login' | 'register';
 
@@ -78,9 +78,8 @@ export default function GuestActions() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab as Tab)}
-            className={`relative z-10 flex-1 py-2 text-sm font-medium cursor-pointer transition ${
-              activeTab === tab ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
-            }`}
+            className={`relative z-10 flex-1 py-2 text-sm font-medium cursor-pointer transition ${activeTab === tab ? 'text-neutral-900' : 'text-neutral-300 hover:text-white'
+              }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>

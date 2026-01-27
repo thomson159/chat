@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { usePasswordReset } from './Refactored/hooks/usePasswordReset';
+import { usePasswordReset } from './hooks/usePasswordReset';
 import type { User } from 'firebase/auth';
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement>;

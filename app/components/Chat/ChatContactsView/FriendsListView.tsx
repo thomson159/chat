@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
-import { MAX_LENGTH } from '../../ResetMode';
+import { MAX_LENGTH } from '../ResetMode';
 import { FriendList } from '../FriendList';
 import { HeaderActions } from '../HeaderActions';
 import type { Friend } from './types';

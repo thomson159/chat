@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { User, Edit2, Key, LogOut, MoreVertical } from 'lucide-react';
+import { User, Edit2, LogOut, MoreVertical } from 'lucide-react';
 
 type Props = {
   nick: string;
@@ -22,7 +22,7 @@ const menuVariants: Variants = {
   exit: { opacity: 0, scale: 0.95, y: -4 },
 };
 
-export default function ViewMode({ nick, id, isAnonymous, onEdit, onReset, onLogout }: Props) {
+export default function ViewMode({ nick, isAnonymous, onEdit, onLogout }: Props) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -58,9 +58,8 @@ export default function ViewMode({ nick, id, isAnonymous, onEdit, onReset, onLog
         >
           <MoreVertical
             size={18}
-            className={`transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] ${
-              open ? 'rotate-90' : 'rotate-0'
-            }`}
+            className={`transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] ${open ? 'rotate-90' : 'rotate-0'
+              }`}
           />
         </button>
         <AnimatePresence>
@@ -78,14 +77,6 @@ export default function ViewMode({ nick, id, isAnonymous, onEdit, onReset, onLog
                 onClick={() => {
                   setOpen(false);
                   onEdit();
-                }}
-              />
-              <MenuItem
-                icon={<Key size={14} />}
-                label="Password"
-                onClick={() => {
-                  setOpen(false);
-                  onReset();
                 }}
               />
               <MenuItem
@@ -119,9 +110,8 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${
-        danger ? 'text-red-500 hover:bg-red-500/10' : 'text-neutral-200 hover:bg-neutral-800'
-      }`}
+      className={`cursor-pointer w-full flex items-center gap-2 px-4 py-2 text-sm transition ${danger ? 'text-red-500 hover:bg-red-500/10' : 'text-neutral-200 hover:bg-neutral-800'
+        }`}
     >
       {icon}
       {label}

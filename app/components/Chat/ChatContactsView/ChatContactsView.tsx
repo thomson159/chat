@@ -2,16 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ChatWindow from '../ChatWindow/ChatWindow';
 import Notifications from '../Notifications';
-import { AddFriendModal } from '../../ModalFriends';
+import { AddFriendModal } from '../ModalFriends';
 import { ConfirmModal } from '../Modal';
 import type { Friend, Message } from './types';
 import FriendsListView from './FriendsListView';
-import EditMode from '../../EditMode';
-import ResetMode from '../../ResetMode';
+import EditMode from '../EditMode';
+import ResetMode from '../ResetMode';
 import { useUserProfile } from '../hooks/useUserProfile';
 import firebase from 'firebase/compat/app';
-import GuestActions from '../../GuestActions';
-import ViewMode from '../../ViewMode';
+import GuestActions from '../GuestActions';
+import ViewMode from '../ViewMode';
 import { useAuth } from '../hooks/useAuth';
 import { useChat } from '../hooks/useChat';
 import { useFriends } from '../hooks/useFriends';
@@ -30,13 +30,14 @@ export default function ChatContactsView() {
   const [newNick, setNewNick] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [removeFriendLoading, setRemoveFriendLoading] = useState(false);
+  const [addFriendLoading, setAddFriendLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const { friends, conversations, setConversations, friendsLoading, addFriend, removeFriend } =
     useFriends(currentUser);
 
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  const { messageInput, setMessageInput, sendMessage, typing } = useChat(
+  const { messageInput, setMessageInput, sendMessage } = useChat(
     currentUser,
     activeFriend,
     setConversations,
@@ -47,17 +48,31 @@ export default function ChatContactsView() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, typing, activeFriend]);
+  }, [messages, activeFriend]);
 
-  const handleAddFriend = (uid: string, name: string) => {
-    setIsAdding(false);
-    addFriend(uid, name);
+  const handleAddFriend = async (uid: string, name: string) => {
+    if (!uid || !name) return;
+    setAddFriendLoading(true);
+
+    try {
+      await addFriend(uid, name);
+      setIsAdding(false);
+    } catch {
+    } finally {
+      setAddFriendLoading(false);
+    }
   };
 
-  const handleRemoveFriend = () => {
-    if (friendToRemove) {
-      removeFriend(friendToRemove);
+  const handleRemoveFriend = async () => {
+    if (!friendToRemove) return;
+
+    setRemoveFriendLoading(true);
+    try {
+      await removeFriend(friendToRemove);
       setFriendToRemove(null);
+    } catch {
+    } finally {
+      setRemoveFriendLoading(false);
     }
   };
 
@@ -121,7 +136,7 @@ export default function ChatContactsView() {
               <ChatWindow
                 friend={activeFriend}
                 messages={messages}
-                typing={typing}
+                typing={false}
                 messageInput={messageInput}
                 setMessageInput={setMessageInput}
                 sendMessage={sendMessage}
@@ -149,36 +164,45 @@ export default function ChatContactsView() {
           </AnimatePresence>
         )}
       </div>
-      <AddFriendModal
-        isOpen={isAdding}
-        onClose={() => setIsAdding(false)}
-        onAdd={handleAddFriend}
-        newNick={newNick}
-        setNewNick={setNewNick}
-      />
-      {friendToRemove && (
-        <ConfirmModal
-          title="Remove friend"
-          message="Na pewno?"
-          primaryButtonText="Remove"
-          primaryButtonTextLoading="Removing..."
-          secondaryButtonText="Anuluj"
-          onClose={() => setFriendToRemove(null)}
-          onConfirm={handleRemoveFriend}
-        />
-      )}
-      {isLoggingOut && (
-        <ConfirmModal
-          title="Wylogowanie"
-          message="Na pewno chcesz się wylogować?"
-          primaryButtonText="Wyloguj"
-          primaryButtonTextLoading="Wylogowywanie..."
-          secondaryButtonText="Anuluj"
-          onClose={() => setIsLoggingOut(false)}
-          onConfirm={handleLogout}
-          isLoading={logoutLoading}
-        />
-      )}
+      <AnimatePresence>
+        {isAdding && (
+          <AddFriendModal
+            onClose={() => setIsAdding(false)}
+            onAdd={handleAddFriend}
+            newNick={newNick}
+            setNewNick={setNewNick}
+            adding={addFriendLoading}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {friendToRemove && (
+          <ConfirmModal
+            title="Remove friend"
+            message="Na pewno?"
+            primaryButtonText="Remove"
+            primaryButtonTextLoading="Removing..."
+            secondaryButtonText="Anuluj"
+            onClose={() => setFriendToRemove(null)}
+            onConfirm={handleRemoveFriend}
+            isLoading={removeFriendLoading}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {isLoggingOut && (
+          <ConfirmModal
+            title="Wylogowanie"
+            message="Na pewno chcesz się wylogować?"
+            primaryButtonText="Wyloguj"
+            primaryButtonTextLoading="Wylogowywanie..."
+            secondaryButtonText="Anuluj"
+            onClose={() => setIsLoggingOut(false)}
+            onConfirm={handleLogout}
+            isLoading={logoutLoading}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

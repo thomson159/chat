@@ -1,6 +1,6 @@
-import ChatContactsView from '~/components/Chat/Refactored/ChatContactsView/ChatContactsView';
+import ChatContactsView from '~/components/Chat/ChatContactsView/ChatContactsView';
 
-export function meta({}) {
+export function meta({ }) {
   return [{ title: 'Dashboard' }, { name: 'description', content: 'Dashboard' }];
 }
 
