@@ -18,7 +18,7 @@ export function ChatInput({ value, onChange, onSend }: Props) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && canSend && onSend()}
-          placeholder="Napisz wiadomość"
+          placeholder="Write a message"
           className="flex-1 h-12 rounded-xl px-4 text-sm outline-none text-neutral-100
                      bg-neutral-800 placeholder:text-neutral-500"
           whileFocus={{

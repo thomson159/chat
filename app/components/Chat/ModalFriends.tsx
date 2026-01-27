@@ -86,11 +86,11 @@ export function AddFriendModal({
         exit={{ scale: 0.96, opacity: 0 }}
         className="w-full max-w-sm rounded-2xl bg-neutral-900 p-6 shadow-2xl"
       >
-        <h2 className="mb-4 text-base font-semibold text-neutral-200">
-          Dodaj znajomego
+        <h2 className="mb-4 text-base font-semibold text-neutral-100">
+          Add a friend
         </h2>
-        <div className='mb-2 text-sm'>
-          Nazwy moga sie powtarzac i byc takie same dla wielu userow
+        <div className='mb-4 text-sm text-neutral-300'>
+          Names can be repeated and may be the same for multiple users. Letter case matters, so please enter the exact username.
         </div>
         <div className="mb-4">
           <div className="flex items-center gap-2 rounded-xl bg-neutral-800 px-3 py-2">
@@ -99,7 +99,7 @@ export function AddFriendModal({
               maxLength={MAX_LENGTH}
               value={newNick}
               onChange={(e) => setNewNick(e.target.value)}
-              placeholder="Szukaj użytkownika..."
+              placeholder="Search"
               className="flex-1 bg-transparent text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
             />
           </div>
@@ -139,7 +139,7 @@ export function AddFriendModal({
             onClick={onClose}
             className="cursor-pointer px-4 py-2 text-sm text-neutral-400 transition hover:text-neutral-200"
           >
-            Anuluj
+            Cancel
           </button>
           <button
             disabled={!selectedUser || adding}

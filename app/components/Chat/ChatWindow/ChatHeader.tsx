@@ -26,14 +26,14 @@ export function ChatHeader({ friend, timerLabel, onBack, onTimerClick, onDeleteA
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium truncate">{friend.nick}</span>
       </div>
-      <motion.button
+      {/* <motion.button
         onClick={onTimerClick}
         whileTap={{ scale: 0.95 }}
         className="whitespace-nowrap cursor-pointer ml-auto flex items-center gap-1 bg-neutral-700 rounded-full px-3 py-1 text-xs transition-colors hover:bg-neutral-800"
       >
         <Clock size={16} />
         {timerLabel}
-      </motion.button>
+      </motion.button> */}
       <motion.button
         // disabled={}
         onClick={onDeleteAll}

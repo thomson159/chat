@@ -178,11 +178,11 @@ export default function ChatContactsView() {
       <AnimatePresence>
         {friendToRemove && (
           <ConfirmModal
-            title="Remove friend"
-            message="Na pewno?"
+            title="Are you sure you want to remove this friend?"
+            message="Removing a friend won’t delete messages. The other user still has access, and you’ll regain access if you add them again."
             primaryButtonText="Remove"
             primaryButtonTextLoading="Removing..."
-            secondaryButtonText="Anuluj"
+            secondaryButtonText="Cancel"
             onClose={() => setFriendToRemove(null)}
             onConfirm={handleRemoveFriend}
             isLoading={removeFriendLoading}
@@ -192,11 +192,11 @@ export default function ChatContactsView() {
       <AnimatePresence>
         {isLoggingOut && (
           <ConfirmModal
-            title="Wylogowanie"
-            message="Na pewno chcesz się wylogować?"
-            primaryButtonText="Wyloguj"
-            primaryButtonTextLoading="Wylogowywanie..."
-            secondaryButtonText="Anuluj"
+            title="Are you sure you want to log out?"
+            message="Logging out will end your current session."
+            primaryButtonText="Log Out"
+            primaryButtonTextLoading="..."
+            secondaryButtonText="Cancel"
             onClose={() => setIsLoggingOut(false)}
             onConfirm={handleLogout}
             isLoading={logoutLoading}

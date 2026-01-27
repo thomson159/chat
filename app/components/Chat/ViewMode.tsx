@@ -43,11 +43,11 @@ export default function ViewMode({ nick, isAnonymous, onEdit, onLogout }: Props)
       </div>
       <div className="flex flex-col justify-center">
         <h2 className="text-lg font-semibold text-neutral-100">
-          {!isAnonymous ? nick : nick || ''}
+          {!isAnonymous ? nick : nick || 'Anonymous'}
         </h2>
         {isAnonymous && (
           <span className="text-xs text-red-500">
-            Nie ma przypisanego email oraz hasla, po wylogowaniu nie zalogujesz sie ponownie.
+            No email or password is assigned. You won’t be able to log in again after logging out.
           </span>
         )}
       </div>

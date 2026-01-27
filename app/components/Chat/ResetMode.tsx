@@ -115,7 +115,7 @@ export default function ResetMode({ user, onCancel }: Props) {
         {error && <span className="text-xs text-red-500">{error}</span>}
       </div>
       <div className="flex justify-end gap-3">
-        <FormButton onClick={onCancel}>Anuluj</FormButton>
+        <FormButton onClick={onCancel}>Cancel</FormButton>
         <FormButton variant="primary" onClick={reset}>
           {loading ? 'Zapisywanie...' : 'Zapisz'}
         </FormButton>

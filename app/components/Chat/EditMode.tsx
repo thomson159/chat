@@ -11,27 +11,27 @@ type Props = {
 export default function EditMode({ nick, email, emailVerified, onNickChange, onCancel }: Props) {
   return (
     <div className="p-5 flex flex-col gap-3 w-full">
-      <div>Profil</div>
+      <div>Profile</div>
       <FormInput
         disabled
         value={nick}
         onChange={(e) => onNickChange(e.target.value)}
-        placeholder="Nick"
+        placeholder="Display Name"
       />
       <div className="flex flex-col gap-1">
         <FormInput value={email || ''} disabled placeholder="Email" />
         <div className="flex items-center justify-between text-xs mt-2" style={{ minHeight: 24 }}>
           {emailVerified ? (
-            <span className="text-green-400">Email zweryfikowany</span>
+            <span className="text-green-400">Email verified</span>
           ) : (
             <>
-              <span className="text-yellow-400">Email niezweryfikowany</span>
+              <span className="text-yellow-400">Email unverified</span>
             </>
           )}
         </div>
       </div>
       <div className="flex justify-end gap-3">
-        <FormButton onClick={onCancel}>Anuluj</FormButton>
+        <FormButton onClick={onCancel}>Cancel</FormButton>
       </div>
     </div>
   );

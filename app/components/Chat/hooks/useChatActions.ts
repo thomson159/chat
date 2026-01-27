@@ -35,12 +35,12 @@ export function useChatActions(
       if (!chatRef) return;
 
       await chatRef.collection('messages').doc(id).delete();
-      console.log(`Wiadomość ${id} została usunięta.`);
-      addNotification({ message: 'Wiadomość usunięta.', type: 'success', duration: 3000 });
+      console.log(`Wiadomość została usunięta.`);
+      addNotification({ message: 'The message has been deleted', type: 'success', duration: 3000 });
     } catch (error) {
-      console.error(`Błąd podczas usuwania wiadomości ${id}:`, error);
+      console.error(`Error deleting messages:`, error);
       addNotification({
-        message: 'Błąd podczas usuwania wiadomości',
+        message: 'Error deleting messages',
         type: 'error',
         duration: 3000,
       });
@@ -55,8 +55,8 @@ export function useChatActions(
       const snapshot = await chatRef.collection('messages').get();
 
       if (snapshot.empty) {
-        console.log('Brak wiadomości do usunięcia.');
-        addNotification({ message: 'Brak wiadomości do usunięcia.', type: 'info', duration: 3000 });
+        console.log('No messages to delete.');
+        addNotification({ message: 'No messages to delete', type: 'info', duration: 3000 });
         setMessages([]);
 
         return;
@@ -71,16 +71,16 @@ export function useChatActions(
       await batch.commit();
 
       setMessages([]);
-      console.log('Wszystkie wiadomości zostały usunięte.');
+      console.log('All messages have been deleted.');
       addNotification({
-        message: 'Wszystkie wiadomości zostały usunięte.',
+        message: 'All messages have been deleted',
         type: 'success',
         duration: 3000,
       });
     } catch (error) {
-      console.error('Błąd podczas usuwania wszystkich wiadomości:', error);
+      console.error('Error deleting all messages:', error);
       addNotification({
-        message: 'Błąd podczas usuwania wszystkich wiadomości',
+        message: 'Error deleting all messages',
         type: 'error',
         duration: 3000,
       });

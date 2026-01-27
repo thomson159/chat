@@ -58,9 +58,9 @@ export function useChat(
           }));
         },
         (error) => {
-          console.error('Błąd nasłuchiwania wiadomości:', error);
+          console.error('Message listening error:', error);
           addNotification({
-            message: 'Błąd podczas pobierania wiadomości',
+            message: 'Message listening error',
             type: 'error',
             duration: 3000,
           });
@@ -89,9 +89,9 @@ export function useChat(
 
       setMessageInput('');
     } catch (error) {
-      console.error('Błąd podczas wysyłania wiadomości:', error);
+      console.error('Error sending message:', error);
       addNotification({
-        message: 'Błąd podczas wysyłania wiadomości',
+        message: 'Error sending message',
         type: 'error',
         duration: 3000,
       });
