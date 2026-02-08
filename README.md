@@ -1,26 +1,24 @@
 ## TODO MAIN GOAL!!!!
 
-- [ ] Sprawdzenie reguł dołączania do czatu  
+- [ ] Sprawdzenie reguł dołączania do czatu
   - Aktualnie występuje problem z użytkownikiem anonimowym
 
-- [ ] Sprawdzenie reguł wysyłania wiadomości  
+- [ ] Sprawdzenie reguł wysyłania wiadomości
   - Aktualnie występuje problem z użytkownikiem anonimowym
 
 - [ ] Zablokowanie możliwości dodania samego siebie do znajomych
 
-- [ ] Powiadomienia / zaproszenia do znajomych  
-  - Powiadomienie użytkownika, gdy ktoś wysyła zaproszenie do znajomych  
-  - Mechanizm akceptacji / odrzucenia zaproszenia  
+- [ ] Powiadomienia / zaproszenia do znajomych
+  - Powiadomienie użytkownika, gdy ktoś wysyła zaproszenie do znajomych
+  - Mechanizm akceptacji / odrzucenia zaproszenia
 
-- [ ] Sprawdzenie wszystkich reguł w bazie dla wszystkich endpointów  
+- [ ] Sprawdzenie wszystkich reguł w bazie dla wszystkich endpointów
   - Wypisać szczegółowy opis reguł w dokumentacji (docs)
 
-- [ ] Refaktoryzacja kodu związana z Firebase  
-  - Przenieść logikę do funkcji i hooków Firebase  
-  - Rozważyć utworzenie Firebase Provider dla łatwiejszego dostępu do kontekstu w aplikacji  
+- [ ] Refaktoryzacja kodu związana z Firebase
+  - Przenieść logikę do funkcji i hooków Firebase
+  - Rozważyć utworzenie Firebase Provider dla łatwiejszego dostępu do kontekstu w aplikacji
   - Zaktualizować wszystko do najnowszych wersji SDK i praktyk
-
-
 
 ## ⚠️ Node.js First-run “Pre-transform” Notice
 
